@@ -1075,7 +1075,7 @@
       </div>
       <div class="section-body">
         <div class="row g-2 mb-3">
-          <div class="col-12 col-lg-8">
+          <div class="col-12 col-lg-6">
             <div class="input-group search-group">
               <span class="input-group-text">
                 <i class="fa-solid fa-magnifying-glass text-secondary"></i>
@@ -1097,7 +1097,15 @@
               </button>
             </div>
           </div>
-          <div class="col-12 col-lg-4">
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select
+              id="filterService"
+              class="form-select"
+              aria-label="Lọc theo dịch vụ">
+              <option value="all">Tất cả dịch vụ</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
             <select
               id="filterExpiryStatus"
               class="form-select">
@@ -1122,6 +1130,7 @@
             </select>
           </div>
         </div>
+        <div id="companyFilterCount" class="small text-secondary mb-2" aria-live="polite"></div>
         <div class="table-wrap main-table-wrap">
           <table
             class="table table-hover app-table">
@@ -3011,21 +3020,44 @@ function clearSearchQuery() {
   input.focus();
 }
 
+/* Danh sách tùy chọn lấy từ cấu hình dịch vụ + dịch vụ đang có trong dữ liệu (kể cả đã xóa cấu hình) */
+function syncServiceFilterOptions() {
+  const select = $("#filterService");
+  if (!select) return;
+  const selected = select.value;
+  const names = new Map();
+  [...(state.services || []), ...(state.rawServices || [])].forEach(item => {
+    const name = String(item.service || "").trim();
+    if (name) names.set(normalizeSearchText(name), name);
+  });
+  select.length = 1;
+  [...names.entries()]
+    .sort((a, b) => a[1].localeCompare(b[1], "vi"))
+    .forEach(([key, name]) => select.add(new Option(name, key)));
+  select.value = names.has(selected) ? selected : "all";
+}
+
 function renderMainTable() {
   const tbody = $("#mainTableBody");
   const query = normalizeSearchText(getValue("searchQuery"));
   syncSearchClearButton();
   const filterStatus = getValue("filterExpiryStatus");
+  syncServiceFilterOptions();
+  const filterService = getValue("filterService") || "all";
   const allCompanies = buildCompanyGroups();
   const totals = enrichCompanyStats(allCompanies);
   const filteredCompanies = allCompanies.filter(company => {
     const matchesSearch = !query ||
       normalizeSearchText(company.mst).includes(query) ||
       normalizeSearchText(company.name).includes(query);
-    const matchesStatus = filterStatus === "all" ||
-      company.statuses.some(status => status.code === filterStatus);
-    return matchesSearch && matchesStatus;
+    /* Trạng thái được xét trên đúng các gói của dịch vụ đang chọn */
+    const matchesPackage = (filterService === "all" && filterStatus === "all") ||
+      company.services.some((service, i) =>
+        (filterService === "all" || normalizeSearchText(service.service) === filterService) &&
+        (filterStatus === "all" || company.statuses[i].code === filterStatus));
+    return matchesSearch && matchesPackage;
   });
+  setText("companyFilterCount", "Hiển thị " + filteredCompanies.length + " / " + allCompanies.length + " doanh nghiệp");
 
   if (!filteredCompanies.length) {
     tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fa-solid fa-magnifying-glass fs-4 d-block mb-2"></i>Không tìm thấy kết quả phù hợp.</td></tr>';
@@ -5115,6 +5147,11 @@ $("#serviceForm")
         clearSearchQuery
       );
     $("#filterExpiryStatus")
+      ?.addEventListener(
+        "change",
+        renderMainTable
+      );
+    $("#filterService")
       ?.addEventListener(
         "change",
         renderMainTable
