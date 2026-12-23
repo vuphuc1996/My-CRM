@@ -304,19 +304,32 @@
       position: fixed;
       inset: 0;
       z-index: 2000;
-      background: rgba(255, 255, 255, .84);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 27, 56, 0.28);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       flex-direction: column;
     }
-    .loading-overlay.show {
+    [data-bs-theme="dark"] .loading-overlay {
+      background: rgba(5, 10, 22, 0.62);
+    }
+    .loading-overlay.show { display: flex; }
+    .loading-box {
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 30px;
+      border-radius: 16px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      box-shadow: 0 20px 50px rgba(8, 15, 36, 0.22);
+      animation: modalPop 0.18s ease both;
     }
     .loading-text {
       margin-top: 12px;
-      color: var(--app-primary);
+      color: var(--app-text);
       font-weight: 600;
       font-size: 13px;
     }
@@ -532,25 +545,569 @@
   </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <style id="theme-2027">
-    :root { --ink: #14213d; --app-primary: #1f5ae0; --app-bg: #f3f5f9; --app-border: #dde3ee; --bs-body-font-family: "Be Vietnam Pro", system-ui, sans-serif; }
-    body { background: var(--app-bg); font-family: var(--bs-body-font-family); font-variant-numeric: tabular-nums; }
-    .app-navbar { background: var(--ink) !important; border: 0; }
-    .app-navbar .app-brand, .app-navbar .app-subtitle, .app-navbar .text-primary { color: #fff !important; }
-    .app-navbar .container-fluid .btn:not(.dropdown-toggle) { color: #fff; border-color: #ffffff66; }
-    .section-card { border: 1px solid var(--app-border); border-radius: 10px; box-shadow: none; }
-    .section-header { background: #fff; border-bottom: 1px solid var(--app-border); }
-    .kpi-card { border: 1px solid var(--app-border); border-left: 5px solid var(--app-primary); border-radius: 8px; background: #fff; color: var(--ink); box-shadow: none; }
-    .kpi-card::after { display: none; }
-    .kpi-card .kpi-label, .kpi-card .kpi-value { color: var(--ink); }
-    .kpi-card-success { border-left-color: #0f8a6c; }
-    .kpi-card-secondary { border-left-color: #76819a; }
-    .kpi-card-warning { border-left-color: #d98200; }
-    .app-table thead th { background: #eaeef6; color: var(--ink); text-transform: none; letter-spacing: 0; }
-    .app-table tbody tr:hover { background: #eef3ff; }
-    .btn, .form-control, .form-select { border-radius: 7px; }
-    .btn-primary { background: var(--app-primary); border-color: var(--app-primary); }
-    .modal-content { border: 0; border-radius: 12px; }
-    :focus-visible { outline: 3px solid #1f5ae066; outline-offset: 2px; }
+    :root {
+      --ink: #0f1b38;
+      --app-primary: #1f5ae0;
+      --app-accent: #06b6d4;
+      --app-bg: #f1f5fb;
+      --app-surface: #ffffff;
+      --app-surface-2: #f8fafd;
+      --app-border: #dce4f2;
+      --app-text: #16223b;
+      --app-muted: #5c6b86;
+      --bs-body-font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    }
+    [data-bs-theme="dark"] {
+      --ink: #e9eefb;
+      --app-primary: #4f86ff;
+      --app-accent: #22d3ee;
+      --app-bg: #0b1120;
+      --app-surface: #131c31;
+      --app-surface-2: #18233d;
+      --app-border: #253352;
+      --app-text: #e6ecf8;
+      --app-muted: #93a3c2;
+      --bs-body-bg: #0b1120;
+      --bs-body-color: #e6ecf8;
+    }
+
+    @keyframes bgShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 53, 69, 0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -400px 0; }
+      100% { background-position: 400px 0; }
+    }
+
+    body {
+      font-family: var(--bs-body-font-family);
+      font-variant-numeric: tabular-nums;
+      color: var(--app-text);
+      background-color: var(--app-bg);
+      background-image:
+        radial-gradient(900px 420px at 8% -5%, rgba(31, 90, 224, 0.10), transparent 60%),
+        radial-gradient(760px 380px at 94% 0%, rgba(6, 182, 212, 0.10), transparent 58%),
+        radial-gradient(rgba(31, 90, 224, 0.085) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+      background-attachment: fixed;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    [data-bs-theme="dark"] body {
+      background-image:
+        radial-gradient(900px 420px at 8% -5%, rgba(79, 134, 255, 0.18), transparent 60%),
+        radial-gradient(760px 380px at 94% 0%, rgba(34, 211, 238, 0.12), transparent 58%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+    }
+
+    /* Navbar gradient + subtle SVG grid/wave pattern */
+    .app-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+      background:
+        url("data:image/svg+xml,%3Csvg width='120' height='60' viewBox='0 0 120 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 40 Q30 15 60 40 T120 40' fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.5'/%3E%3Ccircle cx='18' cy='16' r='1.5' fill='%23ffffff' fill-opacity='0.14'/%3E%3Ccircle cx='78' cy='22' r='1.2' fill='%2322d3ee' fill-opacity='0.22'/%3E%3C/svg%3E"),
+        linear-gradient(125deg, #0b1630 0%, #142a5c 52%, #1f5ae0 100%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 24px rgba(10, 22, 50, 0.22);
+      backdrop-filter: blur(10px);
+    }
+    .app-navbar .app-brand,
+    .app-navbar .app-subtitle,
+    .app-navbar .text-primary { color: #fff !important; }
+    .app-navbar .app-brand { font-weight: 700; letter-spacing: -0.01em; }
+    .app-navbar .container-fluid .btn:not(.dropdown-toggle):not(.btn-light) {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(6px);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .app-navbar .container-fluid .btn:not(.dropdown-toggle):hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.55);
+      transform: translateY(-1px);
+    }
+    .brand-icon-wrap {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(34,211,238,0.28), rgba(79,134,255,0.42));
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+
+    /* Section cards */
+    .section-card {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 14px;
+      box-shadow: 0 6px 22px rgba(15, 27, 56, 0.055);
+      animation: fadeUp 0.38s ease both;
+      overflow: hidden;
+    }
+    [data-bs-theme="dark"] .section-card {
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .section-header {
+      background: linear-gradient(180deg, var(--app-surface) 0%, var(--app-surface-2) 100%);
+      border-bottom: 1px solid var(--app-border);
+    }
+
+    /* KPI cards with watermark motif + lift + hover sheen */
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--app-border);
+      border-left: 5px solid var(--app-primary);
+      border-radius: 13px;
+      background:
+        radial-gradient(180px 120px at 96% 0%, rgba(31, 90, 224, 0.09), transparent 70%),
+        var(--app-surface);
+      color: var(--ink);
+      box-shadow: 0 6px 18px rgba(15, 27, 56, 0.06);
+      transition: transform 0.2s cubic-bezier(.22,.68,0,1.2), box-shadow 0.2s ease, border-color 0.2s ease;
+      animation: fadeUp 0.42s ease both;
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(31, 90, 224, 0.14);
+    }
+    .kpi-card::after {
+      content: "";
+      display: block !important;
+      position: absolute;
+      right: -18px;
+      bottom: -24px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 14px solid rgba(31, 90, 224, 0.07);
+      pointer-events: none;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.14), transparent 72%);
+      pointer-events: none;
+    }
+    .kpi-card .kpi-label { color: var(--app-muted); font-weight: 500; }
+    .kpi-card .kpi-value { color: var(--ink); font-weight: 700; letter-spacing: -0.02em; }
+    .kpi-card-success {
+      border-left-color: #0f9d76;
+      background: radial-gradient(180px 120px at 96% 0%, rgba(15, 157, 118, 0.11), transparent 70%), var(--app-surface);
+    }
+    .kpi-card-success::after { border-color: rgba(15, 157, 118, 0.08); }
+    .kpi-card-secondary {
+      border-left-color: #64748b;
+      background: radial-gradient(180px 120px at 96% 0%, rgba(100, 116, 139, 0.11), transparent 70%), var(--app-surface);
+    }
+    .kpi-card-secondary::after { border-color: rgba(100, 116, 139, 0.08); }
+    .kpi-card-warning {
+      border-left-color: #e08600;
+      background: radial-gradient(180px 120px at 96% 0%, rgba(224, 134, 0, 0.12), transparent 70%), var(--app-surface);
+    }
+    .kpi-card-warning::after { border-color: rgba(224, 134, 0, 0.08); }
+
+    /* Quick Filter Chips */
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.7rem;
+    }
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.34rem 0.78rem;
+      font-size: 0.81rem;
+      font-weight: 500;
+      border-radius: 999px;
+      border: 1px solid var(--app-border);
+      background: var(--app-surface);
+      color: var(--app-text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .chip-btn:hover {
+      border-color: var(--app-primary);
+      color: var(--app-primary);
+      transform: translateY(-1px);
+    }
+    .chip-btn.active {
+      background: var(--app-primary);
+      border-color: var(--app-primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(31, 90, 224, 0.28);
+    }
+    .chip-btn.chip-danger.active { background: #dc3545; border-color: #dc3545; box-shadow: 0 4px 12px rgba(220,53,69,0.28); }
+    .chip-btn.chip-warning.active { background: #d98200; border-color: #d98200; box-shadow: 0 4px 12px rgba(217,130,0,0.28); }
+    .chip-btn.chip-success.active { background: #0f9d76; border-color: #0f9d76; box-shadow: 0 4px 12px rgba(15,157,118,0.28); }
+    .chip-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 19px;
+      padding: 0 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background: rgba(15, 27, 56, 0.08);
+    }
+    [data-bs-theme="dark"] .chip-count { background: rgba(255, 255, 255, 0.12); }
+    .chip-btn.active .chip-count { background: rgba(255, 255, 255, 0.24); color: #fff; }
+
+    /* Table & status badges */
+    .app-table thead th {
+      background: var(--app-surface-2);
+      color: var(--ink);
+      text-transform: none;
+      letter-spacing: 0;
+      border-bottom: 1px solid var(--app-border);
+    }
+    .app-table tbody tr {
+      transition: background 0.14s ease;
+    }
+    .app-table tbody tr:hover {
+      background: rgba(31, 90, 224, 0.065) !important;
+    }
+    [data-bs-theme="dark"] .app-table tbody tr:hover {
+      background: rgba(79, 134, 255, 0.12) !important;
+    }
+    .status-danger i, .status-orange i {
+      border-radius: 50%;
+      animation: pulseDot 2s infinite;
+    }
+
+    /* Buttons, inputs, modals */
+    .btn, .form-control, .form-select { border-radius: 9px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #1f5ae0 0%, #1746b8 100%);
+      border-color: #1746b8;
+      box-shadow: 0 3px 10px rgba(31, 90, 224, 0.22);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .modal-content {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(8, 15, 36, 0.30);
+    }
+    .modal.show .modal-dialog { animation: modalPop 0.24s cubic-bezier(.22,.68,0,1.1); }
+    :focus-visible { outline: 3px solid rgba(31, 90, 224, 0.42); outline-offset: 2px; }
+
+    /* Glassmorphism Login Overlay */
+    .login-overlay {
+      background:
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 30 H60 M30 0 V60' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1'/%3E%3Ccircle cx='30' cy='30' r='2' fill='%2322d3ee' fill-opacity='0.14'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, #071126 0%, #0f2554 45%, #1644b0 75%, #0a6d85 100%) !important;
+      background-size: 60px 60px, 240% 240% !important;
+      animation: bgShift 16s ease infinite;
+    }
+    .login-card {
+      background: rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgba(255, 255, 255, 0.26) !important;
+      border-radius: 20px !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 28px 65px rgba(3, 10, 28, 0.48) !important;
+      color: #fff;
+      animation: modalPop 0.35s ease both;
+    }
+    .login-card h4 { color: #fff; font-weight: 700; }
+    .login-card .text-secondary { color: rgba(255,255,255,0.75) !important; }
+    .login-card .form-label { color: rgba(255,255,255,0.92); font-weight: 500; }
+    .login-card .form-control {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #0f1b38;
+    }
+    .login-icon {
+      width: 58px; height: 58px; margin: 0 auto;
+      display: grid; place-items: center;
+      border-radius: 16px;
+      font-size: 1.65rem;
+      color: #fff;
+      background: linear-gradient(135deg, #22d3ee, #2563eb);
+      box-shadow: 0 10px 24px rgba(34, 211, 238, 0.35);
+    }
+    .saved-user-hint {
+      font-size: 0.74rem;
+      color: rgba(224, 242, 254, 0.85);
+      margin-top: 4px;
+    }
+
+    /* Fintech-style VietQR Payment Card */
+    .vietqr-card {
+      background:
+        url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='34' fill='none' stroke='%231f5ae0' stroke-opacity='0.06' stroke-width='1'/%3E%3Ccircle cx='40' cy='40' r='22' fill='none' stroke='%2306b6d4' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E"),
+        linear-gradient(160deg, var(--app-surface) 0%, var(--app-surface-2) 100%);
+      border: 1px solid var(--app-border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .qr-frame {
+      display: inline-block;
+      padding: 10px;
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid var(--app-border);
+      box-shadow: 0 10px 26px rgba(15, 27, 56, 0.10);
+    }
+    #qrCodeImage { display: block; max-width: 260px; border-radius: 8px; }
+
+    /* Analytics Mini Cards inside ChartModal */
+    .analytics-card {
+      background: var(--app-surface-2);
+      border: 1px solid var(--app-border);
+      border-radius: 12px;
+      padding: 14px;
+      height: 100%;
+    }
+    .analytics-chart-box {
+      position: relative;
+      height: 220px;
+    }
+
+    /* Command Palette (Ctrl + K) */
+    .cmd-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2050;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10vh;
+      background: rgba(8, 15, 36, 0.56);
+      backdrop-filter: blur(6px);
+    }
+    .cmd-overlay[hidden] { display: none !important; }
+    .cmd-dialog {
+      width: min(620px, 94vw);
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 16px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.38);
+      overflow: hidden;
+      animation: modalPop 0.18s ease both;
+    }
+    .cmd-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--app-border);
+    }
+    .cmd-input {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--app-text);
+      font-size: 0.98rem;
+    }
+    .cmd-list {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .cmd-group-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--app-muted);
+      padding: 6px 10px 4px;
+    }
+    .cmd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--app-text);
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.12s ease;
+    }
+    .cmd-item:hover, .cmd-item.active {
+      background: rgba(31, 90, 224, 0.12);
+      color: var(--app-primary);
+    }
+    [data-bs-theme="dark"] .cmd-item:hover, [data-bs-theme="dark"] .cmd-item.active {
+      background: rgba(79, 134, 255, 0.20);
+      color: #fff;
+    }
+    .cmd-kbd {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--app-border);
+      color: var(--app-muted);
+      background: var(--app-surface-2);
+    }
+
+    /* Dark mode adjustments for inner bootstrap utilities */
+    [data-bs-theme="dark"] .bg-white { background-color: var(--app-surface) !important; }
+    [data-bs-theme="dark"] .bg-light, [data-bs-theme="dark"] .btn-light {
+      background-color: var(--app-surface-2) !important;
+      color: var(--app-text) !important;
+      border-color: var(--app-border) !important;
+    }
+    [data-bs-theme="dark"] .text-dark { color: var(--app-text) !important; }
+    [data-bs-theme="dark"] .table { --bs-table-bg: transparent; --bs-table-color: var(--app-text); --bs-table-border-color: var(--app-border); }
+    [data-bs-theme="dark"] .form-control, [data-bs-theme="dark"] .form-select {
+      background-color: var(--app-surface-2);
+      border-color: var(--app-border);
+      color: var(--app-text);
+    }
+    [data-bs-theme="dark"] .input-group-text {
+      background-color: var(--app-surface-2);
+      border-color: var(--app-border);
+      color: var(--app-muted);
+    }
+    [data-bs-theme="dark"] .dropdown-menu {
+      background-color: var(--app-surface);
+      border-color: var(--app-border);
+    }
+    [data-bs-theme="dark"] .dropdown-item { color: var(--app-text); }
+    [data-bs-theme="dark"] .dropdown-item:hover { background-color: var(--app-surface-2); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Enriched KPI sub-metrics, progress bar, SVG ring & danger state */
+    .kpi-meta {
+      font-size: 0.76rem;
+      color: var(--app-muted);
+      margin-top: 4px;
+      line-height: 1.3;
+      min-height: 1em;
+    }
+    .kpi-progress {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15, 27, 56, 0.09);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    [data-bs-theme="dark"] .kpi-progress { background: rgba(255, 255, 255, 0.12); }
+    .kpi-progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0f9d76, #22d3ee);
+      transition: width 0.55s cubic-bezier(.22,.68,0,1.1);
+    }
+    .kpi-ring {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      transform: rotate(-90deg);
+    }
+    .kpi-ring-bg { fill: none; stroke: rgba(15, 157, 118, 0.15); stroke-width: 5; }
+    .kpi-ring-fg { fill: none; stroke: #0f9d76; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+    .kpi-card-danger {
+      border-left-color: #dc3545 !important;
+      background: radial-gradient(180px 120px at 96% 0%, rgba(220, 53, 69, 0.14), transparent 70%), var(--app-surface) !important;
+    }
+    .kpi-card-danger::after { border-color: rgba(220, 53, 69, 0.10) !important; }
+    .kpi-card-danger .kpi-value { color: #dc3545 !important; }
+    .stats-mini-card {
+      background: var(--app-surface-2);
+      border: 1px solid var(--app-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .stats-mini-label { font-size: 0.76rem; color: var(--app-muted); }
+    .stats-mini-val { font-size: 1.25rem; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    .stats-chart-wrap { position: relative; height: 240px; }
+    .top-dn-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .top-dn-item:hover {
+      background: rgba(31, 90, 224, 0.08);
+      border-color: var(--app-border);
+    }
+    .stats-svc-link {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--app-primary);
+    }
+    .stats-svc-link:hover { text-decoration: underline; }
+    @media (prefers-reduced-motion: reduce) {
+      .kpi-progress-bar, .kpi-ring-fg { transition: none; }
+    }
+
+    /* Mobile / Tablet balance polish */
+    @media (max-width: 767.98px) {
+      .app-navbar .container-fluid { gap: 6px; padding-left: 10px !important; padding-right: 10px !important; }
+      .app-navbar .app-brand { font-size: 0.92rem; line-height: 1.2; }
+      .app-navbar .app-subtitle { display: none; }
+      .brand-icon-wrap { width: 32px; height: 32px; font-size: 0.85rem; }
+      .quick-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      .quick-chips::-webkit-scrollbar { display: none; }
+      .chip-btn { flex: 0 0 auto; white-space: nowrap; font-size: 0.76rem; padding: 0.3rem 0.65rem; }
+      .kpi-card { padding: 12px !important; }
+      .kpi-card .kpi-value { font-size: 1.32rem; }
+      .kpi-ring { width: 40px; height: 40px; }
+      .stats-mini-val { font-size: 1.05rem; }
+      .modal-dialog { margin: 0.5rem; }
+    }
+    @media (max-width: 575.98px) {
+      .app-navbar .app-brand span:first-child {
+        max-width: 125px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #btnThemeToggle, #btnInstallPwa { padding: 0.25rem 0.45rem; }
+    }
   </style>
 <style>
     .main-table-wrap { max-height: 410px; overflow: auto; }
@@ -562,22 +1119,23 @@
 </head>
 <body>
   <!-- ==================== LOADING ==================== -->
-  <div id="loadingOverlay" class="loading-overlay">
-    <div class="spinner-border text-primary" role="status"></div>
-    <div id="loadingText" class="loading-text">
-      Đang đồng bộ dữ liệu...
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-box">
+      <div class="spinner-border text-primary" style="width:2.1rem;height:2.1rem" role="status"></div>
+      <div id="loadingText" class="loading-text">Đang đồng bộ dữ liệu...</div>
     </div>
   </div>
   <!-- ==================== NAVBAR ==================== -->
   <nav class="navbar app-navbar">
     <div class="container-fluid px-3">
       <div class="d-flex align-items-center gap-2">
-        <div class="text-primary fs-5">
+        <div class="brand-icon-wrap text-white fs-6">
           <i class="fa-solid fa-building"></i>
         </div>
         <div>
-          <div class="app-brand">
-            Hệ Thống Quản Lý Doanh Nghiệp
+          <div class="app-brand d-flex align-items-center gap-2">
+            <span>Hệ Thống Quản Lý Doanh Nghiệp</span>
+            <span id="demoModeBadge" class="badge rounded-pill text-bg-warning text-dark" style="font-size:0.65rem;letter-spacing:0.04em" hidden>DEMO</span>
           </div>
           <div class="app-subtitle">
             Dashboard & Customer Management
@@ -585,6 +1143,33 @@
         </div>
       </div>
       <div class="d-flex align-items-center gap-2">
+        <button
+          type="button"
+          id="btnCmdPalette"
+          class="btn btn-sm btn-outline-light"
+          title="Tìm kiếm nhanh (Ctrl + K)"
+          onclick="openCmdPalette()">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span class="d-none d-lg-inline ms-1">Tìm nhanh</span>
+          <span class="d-none d-xl-inline ms-1 opacity-75 small">Ctrl+K</span>
+        </button>
+        <button
+          type="button"
+          id="btnThemeToggle"
+          class="btn btn-sm btn-outline-light"
+          title="Chuyển giao diện Sáng / Tối"
+          onclick="toggleTheme()">
+          <i id="themeIcon" class="fa-solid fa-moon"></i>
+        </button>
+        <button
+          type="button"
+          id="btnInstallPwa"
+          class="btn btn-sm btn-outline-light"
+          title="Cài ứng dụng về máy"
+          onclick="triggerPwaInstall()"
+          hidden>
+          <i class="fa-solid fa-download"></i>
+        </button>
         <button
           type="button"
           class="btn btn-sm btn-outline-primary"
@@ -676,42 +1261,44 @@
     <!-- ==================== DASHBOARD ==================== -->
     <div class="row g-3 mb-3">
       <div class="col-6 col-xl-3">
-        <div class="kpi-card kpi-card-primary kpi-clickable p-3" onclick="openStatsModal('total')" title="Xem thống kê khách hàng theo MST và dịch vụ">
+        <div class="kpi-card kpi-card-primary kpi-clickable p-3 h-100" onclick="openStatsModal('total')" title="Xem thống kê khách hàng theo MST và dịch vụ">
           <div class="kpi-label">
             <i class="fa-solid fa-building me-1"></i>
             Tổng số doanh nghiệp
           </div>
-          <div
-            id="dash-total-dn"
-            class="kpi-value">
-            0
+          <div id="dash-total-dn" class="kpi-value">0</div>
+          <div id="dash-total-meta" class="kpi-meta">0 gói dịch vụ</div>
+          <div class="kpi-progress" title="Tỷ lệ doanh nghiệp đang hoạt động">
+            <div id="dash-total-bar" class="kpi-progress-bar"></div>
           </div>
         </div>
       </div>
       <div class="col-6 col-xl-3">
-        <div class="kpi-card kpi-card-success kpi-clickable p-3" onclick="openStatsModal('active')" title="Xem các MST đang còn ít nhất một dịch vụ hoạt động">
-          <div class="kpi-label">
-            <i class="fa-solid fa-circle-check me-1"></i>
-            Đang hoạt động
-          </div>
-          <div
-            id="dash-active-dn"
-            class="kpi-value">
-            0
+        <div class="kpi-card kpi-card-success kpi-clickable p-3 h-100" onclick="openStatsModal('active')" title="Xem các MST đang còn ít nhất một dịch vụ hoạt động">
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <div class="kpi-label">
+                <i class="fa-solid fa-circle-check me-1"></i>
+                Đang hoạt động
+              </div>
+              <div id="dash-active-dn" class="kpi-value">0</div>
+              <div id="dash-active-meta" class="kpi-meta">0% tổng DN</div>
+            </div>
+            <svg class="kpi-ring" viewBox="0 0 40 40" aria-hidden="true">
+              <circle class="kpi-ring-bg" cx="20" cy="20" r="16"></circle>
+              <circle id="dash-active-ring" class="kpi-ring-fg" cx="20" cy="20" r="16" stroke-dasharray="100.53" stroke-dashoffset="100.53"></circle>
+            </svg>
           </div>
         </div>
       </div>
       <div class="col-6 col-xl-3">
-        <div class="kpi-card kpi-card-secondary kpi-clickable p-3" onclick="openStatsModal('expired')" title="Xem các MST có dịch vụ đã hết hạn">
+        <div id="kpiExpiredCard" class="kpi-card kpi-card-secondary kpi-clickable p-3 h-100" onclick="openStatsModal('expired')" title="Xem các MST có dịch vụ đã hết hạn">
           <div class="kpi-label">
             <i class="fa-solid fa-triangle-exclamation me-1"></i>
             Dịch vụ hết hạn
           </div>
-          <div
-            id="dash-expired-srv"
-            class="kpi-value">
-            0
-          </div>
+          <div id="dash-expired-srv" class="kpi-value">0</div>
+          <div id="dash-expired-meta" class="kpi-meta">0 gói cần xem xét</div>
         </div>
       </div>
       <div class="col-6 col-xl-3">
@@ -1152,6 +1739,14 @@
             </select>
           </div>
         </div>
+        <div id="quickFilterChips" class="quick-chips" role="group" aria-label="Bộ lọc nhanh theo trạng thái">
+          <button type="button" class="chip-btn active" data-chip="all" onclick="applyQuickFilterChip('all')">Tất cả <span class="chip-count" id="chip-all">0</span></button>
+          <button type="button" class="chip-btn chip-success" data-chip="con-han" onclick="applyQuickFilterChip('con-han')">Còn hạn <span class="chip-count" id="chip-con-han">0</span></button>
+          <button type="button" class="chip-btn chip-warning" data-chip="sap-het-2-3" onclick="applyQuickFilterChip('sap-het-2-3')">Còn 2–3 tháng <span class="chip-count" id="chip-sap-het-2-3">0</span></button>
+          <button type="button" class="chip-btn chip-warning" data-chip="sap-het-1" onclick="applyQuickFilterChip('sap-het-1')">Còn 1 tháng <span class="chip-count" id="chip-sap-het-1">0</span></button>
+          <button type="button" class="chip-btn chip-danger" data-chip="han-trong-thang" onclick="applyQuickFilterChip('han-trong-thang')">Hạn tháng này <span class="chip-count" id="chip-han-trong-thang">0</span></button>
+          <button type="button" class="chip-btn chip-danger" data-chip="het-han" onclick="applyQuickFilterChip('het-han')">Hết hạn <span class="chip-count" id="chip-het-han">0</span></button>
+        </div>
         <div id="companyFilterCount" class="small text-secondary mb-2" aria-live="polite"></div>
         <div class="table-wrap main-table-wrap">
           <table
@@ -1218,35 +1813,62 @@
           <div class="chart-wrap">
             <canvas id="revenueChart"></canvas>
           </div>
-          <div class="row text-center mt-4">
+          <div class="row text-center g-2 mt-3">
             <div class="col-md-4">
-              <small class="text-secondary">
-                Doanh thu năm được chọn
-              </small>
-              <div
-                id="valCurrentYear"
-                class="fw-bold fs-5">
-                0 đ
+              <div class="analytics-card py-2">
+                <small class="text-secondary">Doanh thu năm được chọn</small>
+                <div id="valCurrentYear" class="fw-bold fs-5">0 đ</div>
               </div>
             </div>
             <div class="col-md-4">
-              <small class="text-secondary">
-                Doanh thu năm trước
-              </small>
-              <div
-                id="valPrevYear"
-                class="fw-bold fs-5">
-                0 đ
+              <div class="analytics-card py-2">
+                <small class="text-secondary">Doanh thu năm trước</small>
+                <div id="valPrevYear" class="fw-bold fs-5">0 đ</div>
               </div>
             </div>
             <div class="col-md-4">
-              <small class="text-secondary">
-                So sánh
-              </small>
-              <div
-                id="valComparison"
-                class="fw-bold fs-5">
-                --
+              <div class="analytics-card py-2">
+                <small class="text-secondary">So sánh cùng kỳ</small>
+                <div id="valComparison" class="fw-bold fs-5">--</div>
+              </div>
+            </div>
+          </div>
+          <div class="row g-3 mt-1">
+            <div class="col-12 col-lg-5">
+              <div class="analytics-card">
+                <div class="fw-semibold small mb-2">
+                  <i class="fa-solid fa-chart-pie text-primary me-1"></i>
+                  Tỷ trọng doanh thu theo dịch vụ (năm chọn)
+                </div>
+                <div class="analytics-chart-box">
+                  <canvas id="serviceRevenueChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="analytics-card">
+                <div class="fw-semibold small mb-2">
+                  <i class="fa-solid fa-wallet text-success me-1"></i>
+                  Đã thanh toán vs. Công nợ (năm chọn)
+                </div>
+                <div class="analytics-chart-box" style="height:170px">
+                  <canvas id="paymentStatusChart"></canvas>
+                </div>
+                <div id="paymentStatusSummary" class="small mt-2 text-center"></div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+              <div class="analytics-card d-flex flex-column justify-content-between">
+                <div>
+                  <div class="fw-semibold small mb-2">
+                    <i class="fa-solid fa-calendar-week text-warning me-1"></i>
+                    Dự báo gia hạn 3 tháng tới
+                  </div>
+                  <div id="forecastSummary" class="small"></div>
+                </div>
+                <div class="text-secondary mt-2" style="font-size:0.72rem">
+                  Ước tính dựa trên giá trị giao dịch gần nhất của từng dịch vụ sắp hết hạn.
+                </div>
               </div>
             </div>
           </div>
@@ -1379,9 +2001,11 @@
         <div class="login-icon"><i class="fa-solid fa-building-shield"></i></div>
         <h4 class="mt-2 mb-1">Quản Lý Doanh Nghiệp</h4>
         <div class="text-secondary small">Vui lòng đăng nhập để tiếp tục</div>
+        <div class="small mt-1" style="color:rgba(224,242,254,0.78);font-size:0.74rem">Dùng thử: nhập <strong>demo</strong> và để trống mật khẩu</div>
       </div>
       <label class="form-label" for="loginUser">Tên đăng nhập</label>
       <input type="text" id="loginUser" class="form-control" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" onkeydown="handleLoginEnter(event, 'user')">
+      <div id="savedUserHint" class="saved-user-hint" hidden>Đã nhớ tài khoản lần trước</div>
       <label class="form-label mt-3" for="loginPass">Mật khẩu</label>
       <input type="password" id="loginPass" class="form-control" autocomplete="current-password" enterkeyhint="go" onkeydown="handleLoginEnter(event, 'pass')">
       <div id="loginError" class="alert alert-danger py-2 mt-3 mb-0 small" role="alert" hidden></div>
@@ -1534,13 +2158,17 @@
               Copy QR
             </button>
           </div>
-          <textarea
-            id="paymentContent"
-            class="form-control"
-            readonly>
-          </textarea>
-          <div class="mt-3">
-            <img id="qrCodeImage" alt="VietQR">
+          <div class="vietqr-card">
+            <textarea
+              id="paymentContent"
+              class="form-control"
+              readonly>
+            </textarea>
+            <div class="mt-3 text-center">
+              <div class="qr-frame">
+                <img id="qrCodeImage" alt="VietQR">
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1598,23 +2226,60 @@
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body p-0">
-          <div class="table-wrap detail-table-wrap">
-            <table class="table table-hover app-table mb-0">
-              <thead>
-                <tr>
-                  <th class="text-center">STT</th>
-                  <th>Dịch vụ</th>
-                  <th class="text-center">Còn hạn</th>
-                  <th class="text-center">2–3 tháng</th>
-                  <th class="text-center">1 tháng</th>
-                  <th class="text-center">Hạn tháng này</th>
-                  <th class="text-center">Hết hạn</th>
-                  <th class="text-center">Tổng</th>
-                </tr>
-              </thead>
-              <tbody id="statsTableBody"></tbody>
-            </table>
+        <div class="modal-body">
+          <div id="statsMiniCards" class="row g-2 mb-3"></div>
+          <div id="statsVisualPanel" class="row g-3 mb-3"></div>
+          <ul id="statsTabs" class="nav nav-pills mb-3" role="tablist" hidden>
+            <li class="nav-item" role="presentation">
+              <button type="button" class="nav-link active btn-sm" id="statsTabServiceBtn" data-bs-toggle="pill" data-bs-target="#statsTabService" role="tab">
+                <i class="fa-solid fa-layer-group me-1"></i>Theo dịch vụ
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button type="button" class="nav-link btn-sm" id="statsTabActionBtn" data-bs-toggle="pill" data-bs-target="#statsTabAction" role="tab">
+                <i class="fa-solid fa-list-check me-1"></i>Danh sách cần xử lý
+                <span id="statsActionCount" class="badge text-bg-danger ms-1">0</span>
+              </button>
+            </li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="statsTabService" role="tabpanel">
+              <div class="table-wrap detail-table-wrap border rounded-3">
+                <table class="table table-hover app-table mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-center">STT</th>
+                      <th>Dịch vụ <small class="text-secondary fw-normal">(bấm để lọc)</small></th>
+                      <th class="text-center">Còn hạn</th>
+                      <th class="text-center">2–3 tháng</th>
+                      <th class="text-center">1 tháng</th>
+                      <th class="text-center">Hạn tháng này</th>
+                      <th class="text-center">Hết hạn</th>
+                      <th class="text-center">Tổng</th>
+                    </tr>
+                  </thead>
+                  <tbody id="statsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="tab-pane fade" id="statsTabAction" role="tabpanel">
+              <div class="table-wrap detail-table-wrap border rounded-3">
+                <table class="table table-hover app-table mb-0">
+                  <thead>
+                    <tr>
+                      <th class="text-center">STT</th>
+                      <th>Doanh nghiệp</th>
+                      <th>Dịch vụ</th>
+                      <th class="text-center">Hết hạn</th>
+                      <th class="text-center">Mức độ</th>
+                      <th class="text-end">Giá trị gần nhất</th>
+                      <th class="text-center">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody id="statsActionTableBody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1944,7 +2609,21 @@
    Giao diện chạy trên GitHub Pages. Tài khoản được kiểm tra ở phía Script dữ liệu (Code.gs);
    không có token hợp lệ thì Script dữ liệu không trả về dữ liệu nào. */
 const DATA_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHB90IPL8DYLdocbwrLBzoFoECm7447iDC_DB1MVy-q6YGAttDRWMPvhjiC8L3O30V/exec";
+const DEMO_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyF7-4iLrNCAjbfU_WUJZPemAuKhugSonOQPb1mejdglfREW1lgJTr5eCh9JvxQGu-B/exec";
+
+function getActiveScriptUrl(mode) {
+  return mode === "demo" ? DEMO_SCRIPT_URL : DATA_SCRIPT_URL;
+}
+function getSessionMode() {
+  const s = readSession();
+  return s && s.mode === "demo" ? "demo" : "prod";
+}
+function syncDemoBadge() {
+  const badge = document.getElementById("demoModeBadge");
+  if (badge) badge.hidden = getSessionMode() !== "demo";
+}
 const SESSION_STORAGE_KEY = "crm_session_v1";
+const LAST_USER_STORAGE_KEY = "crm_last_username_v1";
 
 function isScriptUrlConfigured() {
   return /^https:\/\/script\.google\.com\/.+\/exec$/.test(DATA_SCRIPT_URL);
@@ -1965,7 +2644,7 @@ function readSession() {
 }
 function writeSession(session) {
   try {
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ token: session.token, expiresAt: session.expiresAt }));
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ token: session.token, expiresAt: session.expiresAt, mode: session.mode === "demo" ? "demo" : "prod", username: session.username || "" }));
     return true;
   } catch (error) {
     return false;
@@ -1974,14 +2653,15 @@ function writeSession(session) {
 function clearSession() {
   try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (error) {}
 }
-async function postToDataScript(body) {
-  if (!isScriptUrlConfigured()) {
-    throw new Error("Chưa cấu hình URL Script dữ liệu. Hãy sửa hằng số DATA_SCRIPT_URL trong index.html.");
+async function postToDataScript(body, targetUrl) {
+  const endpoint = targetUrl || getActiveScriptUrl(getSessionMode());
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(endpoint)) {
+    throw new Error("Chưa cấu hình URL Script dữ liệu hợp lệ trong index.html.");
   }
   let response;
   try {
     /* text/plain để trình duyệt không gửi preflight (Apps Script không xử lý OPTIONS) */
-    response = await fetch(DATA_SCRIPT_URL, {
+    response = await fetch(endpoint, {
       method: "POST",
       redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2054,6 +2734,14 @@ function showLoginOverlay(message) {
   overlay.hidden = false;
   setLoginError(message && message !== "Vui lòng đăng nhập." ? message : "");
   const user = document.getElementById("loginUser");
+  const hint = document.getElementById("savedUserHint");
+  try {
+    const saved = localStorage.getItem(LAST_USER_STORAGE_KEY) || "";
+    if (user && saved && !user.value) {
+      user.value = saved;
+      if (hint) hint.hidden = false;
+    }
+  } catch (e) {}
   if (user && !user.value) user.focus();
   else document.getElementById("loginPass")?.focus();
 }
@@ -2076,7 +2764,7 @@ function handleLoginEnter(event, step) {
     setLoginError("Hãy nhập tên đăng nhập.");
     return;
   }
-  if (!pass.value) {
+  if (!pass.value && user.value.trim().toLowerCase() !== "demo") {
     setLoginError("Hãy nhập mật khẩu.");
     return;
   }
@@ -2090,18 +2778,26 @@ async function submitLogin(event) {
   if (button.disabled) return;
   const username = document.getElementById("loginUser").value.trim();
   const password = document.getElementById("loginPass").value;
-  if (!username || !password) {
-    setLoginError("Hãy nhập tên đăng nhập và mật khẩu.");
+  const isDemo = username.toLowerCase() === "demo" && password === "";
+  const loginMode = isDemo ? "demo" : "prod";
+  if (!username || (!password && !isDemo)) {
+    setLoginError("Hãy nhập tên đăng nhập và mật khẩu (hoặc tài khoản demo, để trống mật khẩu).");
     return;
   }
   setLoginError("");
   button.disabled = true;
-  button.textContent = "Đang đăng nhập...";
+  button.textContent = isDemo ? "Đang vào chế độ Demo..." : "Đang đăng nhập...";
   try {
-    const payload = await postToDataScript({ action: "login", username: username, password: password });
+    const payload = await postToDataScript(
+      { action: "login", username: username, password: password },
+      getActiveScriptUrl(loginMode)
+    );
     if (!payload || !payload.success) throw new Error((payload && payload.message) || "Đăng nhập thất bại.");
-    if (!writeSession(payload.result)) throw new Error("Trình duyệt đang chặn lưu dữ liệu (chế độ riêng tư?).");
+    const sessionObj = { ...payload.result, mode: loginMode, username: username };
+    if (!writeSession(sessionObj)) throw new Error("Trình duyệt đang chặn lưu dữ liệu (chế độ riêng tư?).");
+    try { localStorage.setItem(LAST_USER_STORAGE_KEY, username); } catch (e) {}
     document.getElementById("loginPass").value = "";
+    syncDemoBadge();
     hideLoginOverlay();
     loadDataFromDrive({ force: true });
   } catch (error) {
@@ -5196,19 +5892,20 @@ $("#serviceForm")
 <script>
 /* ===== Sắp xếp, mở nhanh bằng bản lưu, tự đăng xuất ===== */
 const CACHE_KEY = "crm_data_v1", ACTIVE_KEY = "crm_last_active", IDLE_MS = 30 * 60 * 1000;
+const getModeCacheKey = () => CACHE_KEY + "_" + getSessionMode();
 (function installExtras() {
 
   /* Tự đăng xuất sau 30 phút không thao tác, tính cả lúc đã đóng tab */
   const touch = () => { try { localStorage.setItem(ACTIVE_KEY, Date.now()); } catch (e) {} };
   const expired = () => { const t = Number(localStorage.getItem(ACTIVE_KEY)); return t && Date.now() - t > IDLE_MS; };
-  const check = () => { if (readSession() && expired()) { localStorage.removeItem(CACHE_KEY); logout(); return true; } return false; };
+  const check = () => { if (readSession() && expired()) { localStorage.removeItem("crm_data_v1_prod"); localStorage.removeItem("crm_data_v1_demo"); localStorage.removeItem(CACHE_KEY); logout(); return true; } return false; };
   if (check()) return;
   ["pointerdown", "keydown", "scroll"].forEach(n => document.addEventListener(n, () => { if (!check()) touch(); }, true));
   setInterval(check, 30000);
   const baseWrite = writeSession;
   writeSession = session => { touch(); return baseWrite(session); };
   const baseLogout = logout;
-  logout = () => { localStorage.removeItem(CACHE_KEY); baseLogout(); };
+  logout = () => { localStorage.removeItem("crm_data_v1_prod"); localStorage.removeItem("crm_data_v1_demo"); localStorage.removeItem(CACHE_KEY); baseLogout(); };
 
   /* Hiện ngay bản lưu lần trước (không chứa mật khẩu), chỉ cho xem đến khi đồng bộ xong */
   let stale = false;
@@ -5223,14 +5920,14 @@ const CACHE_KEY = "crm_data_v1", ACTIVE_KEY = "crm_last_active", IDLE_MS = 30 * 
   function saveCache() {
     try {
       const data = { raw: state.rawServices, kpi: state.kpiServices, services: state.services };
-      localStorage.setItem(CACHE_KEY, JSON.stringify(data, (k, v) => k === "pass" ? undefined : v));
+      localStorage.setItem(getModeCacheKey(), JSON.stringify(data, (k, v) => k === "pass" ? undefined : v));
     } catch (e) {}
   }
   const baseLoad = loadDataFromDrive;
   loadDataFromDrive = options => {
     if (!state.rawServices.length && readSession()) {
       try {
-        const data = JSON.parse(localStorage.getItem(CACHE_KEY));
+        const data = JSON.parse(localStorage.getItem(getModeCacheKey()));
         if (data) {
           state.rawServices = data.raw.map(i => ({ ...i, expiryDate: parseDateString(i.expiryDate) }));
           state.kpiServices = data.kpi;
@@ -5269,6 +5966,750 @@ function showForm() {
   section.classList.remove("form-collapsed");
   section.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+</script>
+  <!-- ==================== COMMAND PALETTE (CTRL+K) ==================== -->
+  <div id="cmdPaletteOverlay" class="cmd-overlay" hidden onclick="if(event.target===this) closeCmdPalette()">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Tìm kiếm nhanh">
+      <div class="cmd-input-wrap">
+        <i class="fa-solid fa-magnifying-glass text-primary"></i>
+        <input type="text" id="cmdInput" class="cmd-input" placeholder="Tìm doanh nghiệp, MST, tài khoản dịch vụ hoặc thao tác..." autocomplete="off">
+        <span class="cmd-kbd">ESC</span>
+      </div>
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+<script>
+/* ===== THEME (DARK/LIGHT), QUICK CHIPS, COUNT-UP, COMMAND PALETTE, ANALYTICS & PWA ===== */
+const THEME_STORAGE_KEY = "crm_theme_v1";
+let deferredInstallPrompt = null;
+
+function applyTheme(theme) {
+  const mode = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-bs-theme", mode);
+  const icon = document.getElementById("themeIcon");
+  if (icon) icon.className = mode === "dark" ? "fa-solid fa-sun text-warning" : "fa-solid fa-moon";
+  try { localStorage.setItem(THEME_STORAGE_KEY, mode); } catch (e) {}
+  if (document.getElementById("chartModal")?.classList.contains("show")) {
+    updateChart();
+  }
+}
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-bs-theme") === "dark" ? "dark" : "light";
+  applyTheme(current === "dark" ? "light" : "dark");
+}
+(function initTheme() {
+  let saved = "light";
+  try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "light"; } catch (e) {}
+  applyTheme(saved);
+})();
+
+/* PWA Install button */
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById("btnInstallPwa");
+  if (btn) btn.hidden = false;
+});
+async function triggerPwaInstall() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  const btn = document.getElementById("btnInstallPwa");
+  if (btn) btn.hidden = true;
+}
+
+/* Smooth Count-Up animation for KPI numbers */
+function animateCount(elId, targetVal) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const target = Number(targetVal) || 0;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prev = Number(el.dataset.lastVal);
+  if (reduced || prev === target) {
+    el.textContent = String(target);
+    el.dataset.lastVal = String(target);
+    return;
+  }
+  const start = Number.isFinite(prev) ? prev : 0;
+  const t0 = performance.now();
+  const dur = 420;
+  el.dataset.lastVal = String(target);
+  function step(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = String(Math.round(start + (target - start) * eased));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* Quick Filter Chips synced with #filterExpiryStatus */
+function applyQuickFilterChip(code) {
+  const sel = document.getElementById("filterExpiryStatus");
+  if (sel) sel.value = code;
+  syncQuickChipActive(code);
+  renderMainTable();
+}
+function syncQuickChipActive(code) {
+  document.querySelectorAll("#quickFilterChips .chip-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.chip === code);
+  });
+}
+function updateQuickChipCounts() {
+  try {
+    const allCompanies = buildCompanyGroups();
+    const filterService = getValue("filterService") || "all";
+    const counts = { "all": 0, "con-han": 0, "sap-het-2-3": 0, "sap-het-1": 0, "han-trong-thang": 0, "het-han": 0 };
+    counts.all = allCompanies.filter(c =>
+      filterService === "all" || c.services.some(s => normalizeSearchText(s.service) === filterService)
+    ).length;
+    ["con-han", "sap-het-2-3", "sap-het-1", "han-trong-thang", "het-han"].forEach(code => {
+      counts[code] = allCompanies.filter(c =>
+        c.services.some((s, i) =>
+          (filterService === "all" || normalizeSearchText(s.service) === filterService) &&
+          c.statuses[i].code === code
+        )
+      ).length;
+    });
+    Object.keys(counts).forEach(k => {
+      const el = document.getElementById("chip-" + k);
+      if (el) el.textContent = counts[k];
+    });
+    syncQuickChipActive(getValue("filterExpiryStatus") || "all");
+  } catch (e) {}
+}
+
+/* Wrap renderMainTable to update Quick Chips + animate KPI counters */
+(function hookRenderMainTable() {
+  const orig = renderMainTable;
+  renderMainTable = function() {
+    orig();
+    updateQuickChipCounts();
+    ["dash-total-dn", "dash-active-dn", "dash-expired-srv"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        const val = Number(String(el.textContent).replace(/[^0-9]/g, "")) || 0;
+        animateCount(id, val);
+      }
+    });
+  };
+})();
+
+/* Deeper Analytics inside #chartModal */
+state.serviceChart = null;
+state.paymentChart = null;
+
+(function hookUpdateChart() {
+  const origUpdateChart = updateChart;
+  updateChart = function() {
+    origUpdateChart();
+    const isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+    const tickColor = isDark ? "#cbd5e1" : "#334155";
+    const gridColor = isDark ? "rgba(148,163,184,0.16)" : "rgba(15,27,56,0.08)";
+    if (state.chart) {
+      state.chart.options.plugins.legend.labels = { color: tickColor };
+      state.chart.options.scales.x = { ticks: { color: tickColor }, grid: { color: gridColor } };
+      state.chart.options.scales.y.ticks.color = tickColor;
+      state.chart.options.scales.y.grid = { color: gridColor };
+      state.chart.update();
+    }
+
+    const year = Number(getValue("filterTransYear"));
+    if (!year) return;
+
+    const serviceTotals = new Map();
+    let paidAmt = 0, unpaidAmt = 0, paidCnt = 0, unpaidCnt = 0;
+
+    state.kpiServices.forEach(item => {
+      const date = parseDateString(item.startDate);
+      if (!date || date.getFullYear() !== year) return;
+      const amt = Number(item.transAmount) || 0;
+      const svc = String(item.service || "Khác").trim() || "Khác";
+      serviceTotals.set(svc, (serviceTotals.get(svc) || 0) + amt);
+      if (String(item.transStatus || "").trim().toUpperCase() === "YES") {
+        paidAmt += amt; paidCnt++;
+      } else {
+        unpaidAmt += amt; unpaidCnt++;
+      }
+    });
+
+    /* 1. Service share doughnut */
+    const svcCanvas = document.getElementById("serviceRevenueChart");
+    if (svcCanvas) {
+      state.serviceChart?.destroy();
+      const sorted = Array.from(serviceTotals.entries()).sort((a, b) => b[1] - a[1]);
+      const top = sorted.slice(0, 6);
+      const rest = sorted.slice(6).reduce((s, e) => s + e[1], 0);
+      if (rest > 0) top.push(["Khác", rest]);
+      const labels = top.length ? top.map(e => e[0]) : ["Chưa có dữ liệu"];
+      const values = top.length ? top.map(e => e[1]) : [1];
+      const palette = ["#1f5ae0", "#06b6d4", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#64748b"];
+      state.serviceChart = new Chart(svcCanvas, {
+        type: "doughnut",
+        data: { labels, datasets: [{ data: values, backgroundColor: palette.slice(0, values.length), borderWidth: 0, hoverOffset: 6 }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "60%",
+          plugins: {
+            legend: { position: "bottom", labels: { color: tickColor, boxWidth: 10, font: { size: 11 } } },
+            tooltip: { callbacks: { label: ctx => top.length ? (" " + ctx.label + ": " + formatVnd(ctx.raw)) : " Chưa có dữ liệu" } }
+          }
+        }
+      });
+    }
+
+    /* 2. Paid vs Unpaid doughnut */
+    const payCanvas = document.getElementById("paymentStatusChart");
+    if (payCanvas) {
+      state.paymentChart?.destroy();
+      const total = paidAmt + unpaidAmt;
+      state.paymentChart = new Chart(payCanvas, {
+        type: "doughnut",
+        data: {
+          labels: ["Đã thanh toán (YES)", "Công nợ (NO)"],
+          datasets: [{ data: total ? [paidAmt, unpaidAmt] : [1, 0], backgroundColor: ["#0f9d76", "#ef4444"], borderWidth: 0 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "64%",
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => total ? (" " + ctx.label + ": " + formatVnd(ctx.raw)) : " Chưa có giao dịch" } }
+          }
+        }
+      });
+      const pctPaid = total ? Math.round((paidAmt / total) * 100) : 0;
+      const sumEl = document.getElementById("paymentStatusSummary");
+      if (sumEl) {
+        sumEl.innerHTML =
+          '<div class="text-success fw-semibold">Đã TT: ' + formatVnd(paidAmt) + ' (' + pctPaid + '%, ' + paidCnt + ' GD)</div>' +
+          '<div class="text-danger fw-semibold">Công nợ: ' + formatVnd(unpaidAmt) + ' (' + unpaidCnt + ' GD)</div>';
+      }
+    }
+
+    /* 3. 3-month renewal forecast */
+    const fcEl = document.getElementById("forecastSummary");
+    if (fcEl) {
+      const latestById = new Map();
+      state.kpiServices.forEach(k => {
+        const id = String(k.id || "").trim();
+        if (id) latestById.set(id, Number(k.transAmount) || 0);
+      });
+      const now = new Date();
+      const buckets = [];
+      for (let m = 0; m < 3; m++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + m, 1);
+        buckets.push({ y: d.getFullYear(), m: d.getMonth(), label: "T" + (d.getMonth() + 1) + "/" + d.getFullYear(), count: 0, est: 0 });
+      }
+      state.rawServices.forEach(s => {
+        const exp = s.expiryDate instanceof Date ? s.expiryDate : parseDateString(s.expiryDate);
+        if (!exp) return;
+        const b = buckets.find(x => x.y === exp.getFullYear() && x.m === exp.getMonth());
+        if (!b) return;
+        b.count++;
+        const est = latestById.get(String(s.idKpi || "").trim()) || latestById.get(String(s.id || "").trim()) || 0;
+        b.est += est;
+      });
+      const totalCnt = buckets.reduce((a, b) => a + b.count, 0);
+      const totalEst = buckets.reduce((a, b) => a + b.est, 0);
+      fcEl.innerHTML = buckets.map(b =>
+        '<div class="d-flex justify-content-between align-items-center py-1 border-bottom">' +
+          '<span><strong>' + b.label + '</strong> <span class="badge rounded-pill text-bg-warning ms-1">' + b.count + ' gói</span></span>' +
+          '<span class="fw-semibold">' + formatVnd(b.est) + '</span>' +
+        '</div>'
+      ).join("") +
+      '<div class="d-flex justify-content-between align-items-center pt-2 fw-bold text-primary">' +
+        '<span>Tổng (' + totalCnt + ' gói)</span>' +
+        '<span>' + formatVnd(totalEst) + '</span>' +
+      '</div>';
+    }
+  };
+})();
+
+/* Command Palette (Ctrl + K) */
+let cmdItems = [];
+let cmdActiveIndex = 0;
+
+function openCmdPalette() {
+  const overlay = document.getElementById("cmdPaletteOverlay");
+  const input = document.getElementById("cmdInput");
+  if (!overlay || !input) return;
+  overlay.hidden = false;
+  input.value = "";
+  renderCmdList("");
+  setTimeout(() => input.focus(), 10);
+}
+function closeCmdPalette() {
+  const overlay = document.getElementById("cmdPaletteOverlay");
+  if (overlay) overlay.hidden = true;
+}
+function buildCmdEntries(q) {
+  const query = normalizeSearchText(q);
+  const actions = [
+    { group: "Thao tác nhanh", icon: "fa-plus", label: "Thêm mới doanh nghiệp / dịch vụ", hint: "Form", run: () => { closeCmdPalette(); showForm(); } },
+    { group: "Thao tác nhanh", icon: "fa-bell", label: "Mở danh sách nhắc hạn", hint: "Modal", run: () => { closeCmdPalette(); openReminderModal(); } },
+    { group: "Thao tác nhanh", icon: "fa-chart-line", label: "Xem thống kê & phân tích doanh thu", hint: "Chart", run: () => { closeCmdPalette(); openChartModal(); } },
+    { group: "Thao tác nhanh", icon: "fa-rotate", label: "Đồng bộ lại dữ liệu từ Sheet", hint: "Sync", run: () => { closeCmdPalette(); loadDataFromDrive({ force: true }); } },
+    { group: "Thao tác nhanh", icon: "fa-circle-half-stroke", label: "Đổi giao diện Sáng / Tối", hint: "Theme", run: () => { closeCmdPalette(); toggleTheme(); } },
+    { group: "Thao tác nhanh", icon: "fa-list", label: "Cấu hình dịch vụ", hint: "Config", run: () => { closeCmdPalette(); openServiceConfig(); } },
+    { group: "Thao tác nhanh", icon: "fa-building-columns", label: "Cấu hình Bank / VietQR", hint: "Bank", run: () => { closeCmdPalette(); openBankConfig(); } },
+    { group: "Thao tác nhanh", icon: "fa-database", label: "Đồng bộ Backup", hint: "Backup", run: () => { closeCmdPalette(); openBackupSyncModal(); } }
+  ].filter(a => !query || normalizeSearchText(a.label).includes(query));
+
+  let companies = [];
+  try {
+    companies = buildCompanyGroups()
+      .filter(c => !query ||
+        normalizeSearchText(c.name).includes(query) ||
+        normalizeSearchText(c.mst).includes(query) ||
+        c.services.some(s => normalizeSearchText(s.user).includes(query) || normalizeSearchText(s.service).includes(query))
+      )
+      .slice(0, query ? 12 : 6)
+      .map(c => ({
+        group: "Doanh nghiệp",
+        icon: "fa-building",
+        label: c.name,
+        sub: "MST: " + c.mst + " · " + c.services.length + " gói",
+        hint: c.status?.text || "",
+        run: () => { closeCmdPalette(); openCompanyDetail(encodeArg(c.mst)); }
+      }));
+  } catch (e) {}
+
+  return companies.concat(actions);
+}
+function renderCmdList(q) {
+  const listEl = document.getElementById("cmdList");
+  if (!listEl) return;
+  cmdItems = buildCmdEntries(q);
+  cmdActiveIndex = 0;
+  if (!cmdItems.length) {
+    listEl.innerHTML = '<div class="text-center text-secondary py-4 small">Không tìm thấy kết quả phù hợp.</div>';
+    return;
+  }
+  let htmlOut = "";
+  let lastGroup = "";
+  cmdItems.forEach((item, idx) => {
+    if (item.group !== lastGroup) {
+      lastGroup = item.group;
+      htmlOut += '<div class="cmd-group-label">' + escapeHtml(item.group) + '</div>';
+    }
+    htmlOut += '<button type="button" class="cmd-item' + (idx === 0 ? ' active' : '') + '" data-cmd-idx="' + idx + '">' +
+      '<span class="d-flex align-items-center gap-2 text-truncate">' +
+        '<i class="fa-solid ' + item.icon + ' opacity-75"></i>' +
+        '<span class="text-truncate">' + escapeHtml(item.label) + (item.sub ? ' <small class="text-secondary ms-1">' + escapeHtml(item.sub) + '</small>' : '') + '</span>' +
+      '</span>' +
+      (item.hint ? '<span class="cmd-kbd">' + escapeHtml(item.hint) + '</span>' : '') +
+    '</button>';
+  });
+  listEl.innerHTML = htmlOut;
+  listEl.querySelectorAll(".cmd-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.cmdIdx);
+      if (cmdItems[idx]) cmdItems[idx].run();
+    });
+  });
+}
+function highlightCmdItem() {
+  document.querySelectorAll("#cmdList .cmd-item").forEach((el, i) => {
+    el.classList.toggle("active", i === cmdActiveIndex);
+    if (i === cmdActiveIndex) el.scrollIntoView({ block: "nearest" });
+  });
+}
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof syncDemoBadge === "function") syncDemoBadge();
+  /* Pre-fill saved username immediately */
+  try {
+    const saved = localStorage.getItem(LAST_USER_STORAGE_KEY) || "";
+    const userInput = document.getElementById("loginUser");
+    const hint = document.getElementById("savedUserHint");
+    if (saved && userInput && !userInput.value) {
+      userInput.value = saved;
+      if (hint) hint.hidden = false;
+    }
+  } catch (e) {}
+
+  const cmdInput = document.getElementById("cmdInput");
+  if (cmdInput) {
+    cmdInput.addEventListener("input", () => renderCmdList(cmdInput.value));
+    cmdInput.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (cmdItems.length) { cmdActiveIndex = (cmdActiveIndex + 1) % cmdItems.length; highlightCmdItem(); }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (cmdItems.length) { cmdActiveIndex = (cmdActiveIndex - 1 + cmdItems.length) % cmdItems.length; highlightCmdItem(); }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (cmdItems[cmdActiveIndex]) cmdItems[cmdActiveIndex].run();
+      }
+    });
+  }
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    const loginOverlay = document.getElementById("loginOverlay");
+    if (loginOverlay && !loginOverlay.hidden) return;
+    e.preventDefault();
+    const overlay = document.getElementById("cmdPaletteOverlay");
+    if (overlay && !overlay.hidden) closeCmdPalette();
+    else openCmdPalette();
+  } else if (e.key === "Escape") {
+    closeCmdPalette();
+  }
+});
+</script>
+<script>
+/* ===== ENRICHED DASHBOARD KPI CARDS & STATS MODAL ===== */
+state.statsChart = null;
+
+function buildLatestAmountMap() {
+  const map = new Map();
+  state.kpiServices.forEach(k => {
+    const id = String(k.id || "").trim();
+    if (id) map.set(id, Number(k.transAmount) || 0);
+  });
+  return map;
+}
+
+function getServiceEstAmount(service, latestMap) {
+  return latestMap.get(String(service.idKpi || "").trim()) ||
+         latestMap.get(String(service.id || "").trim()) || 0;
+}
+
+function updateEnrichedKpiCards() {
+  try {
+    const allCompanies = buildCompanyGroups();
+    const totals = enrichCompanyStats(allCompanies);
+    const totalDn = allCompanies.length;
+    const totalPkgs = state.rawServices.length;
+    const now = new Date();
+    const curY = now.getFullYear(), curM = now.getMonth();
+
+    /* New packages registered this month */
+    let newThisMonth = 0;
+    state.kpiServices.forEach(k => {
+      const d = parseDateString(k.startDate);
+      if (d && d.getFullYear() === curY && d.getMonth() === curM &&
+          String(k.transType || "").toLowerCase().indexOf("gia hạn") === -1) {
+        newThisMonth++;
+      }
+    });
+
+    const totalMeta = document.getElementById("dash-total-meta");
+    if (totalMeta) totalMeta.textContent = totalPkgs + " gói · +" + newThisMonth + " mới tháng này";
+
+    const activePct = totalDn ? Math.round((totals.totalActive / totalDn) * 100) : 0;
+    const totalBar = document.getElementById("dash-total-bar");
+    if (totalBar) totalBar.style.width = activePct + "%";
+
+    const activeMeta = document.getElementById("dash-active-meta");
+    if (activeMeta) activeMeta.textContent = activePct + "% tổng doanh nghiệp";
+    const ring = document.getElementById("dash-active-ring");
+    if (ring) {
+      const circumference = 100.53;
+      ring.style.strokeDashoffset = String(circumference * (1 - activePct / 100));
+    }
+
+    /* Expired packages + estimated unrenewed value */
+    const latestMap = buildLatestAmountMap();
+    let expiredPkgs = 0, expiredEst = 0;
+    state.rawServices.forEach(s => {
+      if (checkTimeStatus(s.expiryDate).code === "het-han") {
+        expiredPkgs++;
+        expiredEst += getServiceEstAmount(s, latestMap);
+      }
+    });
+    const expCard = document.getElementById("kpiExpiredCard");
+    if (expCard) {
+      expCard.classList.toggle("kpi-card-danger", expiredPkgs > 0);
+      expCard.classList.toggle("kpi-card-secondary", expiredPkgs === 0);
+    }
+    const expMeta = document.getElementById("dash-expired-meta");
+    if (expMeta) {
+      expMeta.textContent = expiredPkgs > 0
+        ? (expiredPkgs + " gói · ~" + formatVnd(expiredEst))
+        : "Không có gói quá hạn";
+    }
+  } catch (e) {}
+}
+
+function filterMainByService(serviceName) {
+  const modal = bootstrap.Modal.getInstance(document.getElementById("statsModal"));
+  if (modal) modal.hide();
+  const sel = document.getElementById("filterService");
+  if (sel) {
+    const key = normalizeSearchText(serviceName);
+    const hasOpt = Array.from(sel.options).some(o => o.value === key);
+    if (hasOpt) sel.value = key;
+  }
+  const expSel = document.getElementById("filterExpiryStatus");
+  if (expSel) expSel.value = state.statsMode === "expired" ? "het-han" : "all";
+  renderMainTable();
+  document.getElementById("mainTableBody")?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function openDetailFromStats(encodedMst) {
+  const modal = bootstrap.Modal.getInstance(document.getElementById("statsModal"));
+  if (modal) modal.hide();
+  setTimeout(() => openCompanyDetail(encodedMst), 200);
+}
+
+function openRenewFromStats(id) {
+  const modal = bootstrap.Modal.getInstance(document.getElementById("statsModal"));
+  if (modal) modal.hide();
+  setTimeout(() => {
+    if (typeof openRenewQuickModal === "function") openRenewQuickModal(id);
+    else if (typeof openQuickRenew === "function") openQuickRenew(id);
+  }, 200);
+}
+
+/* Hook renderMainTable to also refresh enriched KPI sub-metrics */
+(function hookKpiCards() {
+  const orig = renderMainTable;
+  renderMainTable = function() {
+    orig();
+    updateEnrichedKpiCards();
+  };
+})();
+
+/* Override openStatsModal with rich mode-aware dashboard */
+openStatsModal = function(mode) {
+  state.statsMode = mode || "total";
+  const companies = buildCompanyGroups();
+  const serviceMap = new Map();
+  const latestMap = buildLatestAmountMap();
+  let selectedMst = 0;
+  let packageCount = 0;
+  let totalEstExpired = 0;
+  const expiredItems = [];
+  const activeHealth = { safe: 0, twoThree: 0, one: 0, current: 0 };
+  const activeCompanyRanks = [];
+
+  const now = new Date();
+  const nowMonthIdx = now.getFullYear() * 12 + now.getMonth();
+
+  companies.forEach(company => {
+    const statuses = company.services.map(service => checkTimeStatus(service.expiryDate));
+    const hasActive = statuses.some(status => status.code !== "het-han");
+    const hasExpired = statuses.some(status => status.code === "het-han");
+    let services = company.services;
+    if (state.statsMode === "active") {
+      if (!hasActive) return;
+      services = company.services.filter(service => checkTimeStatus(service.expiryDate).code !== "het-han");
+      activeCompanyRanks.push({ mst: company.mst, name: company.name, count: services.length });
+    } else if (state.statsMode === "expired") {
+      if (!hasExpired) return;
+      services = company.services.filter(service => checkTimeStatus(service.expiryDate).code === "het-han");
+    }
+    selectedMst++;
+    services.forEach(service => {
+      packageCount++;
+      const name = String(service.service || "Chưa xác định").trim() || "Chưa xác định";
+      if (!serviceMap.has(name)) serviceMap.set(name, { total: 0, active: 0, twoThree: 0, one: 0, current: 0, expired: 0 });
+      const row = serviceMap.get(name);
+      row.total++;
+      const code = checkTimeStatus(service.expiryDate).code;
+      if (code === "con-han") { row.active++; activeHealth.safe++; }
+      else if (code === "sap-het-2-3") { row.twoThree++; activeHealth.twoThree++; }
+      else if (code === "sap-het-1") { row.one++; activeHealth.one++; }
+      else if (code === "han-trong-thang") { row.current++; activeHealth.current++; }
+      else {
+        row.expired++;
+        const est = getServiceEstAmount(service, latestMap);
+        totalEstExpired += est;
+        const exp = service.expiryDate instanceof Date ? service.expiryDate : parseDateString(service.expiryDate);
+        const monthsAgo = exp ? (nowMonthIdx - (exp.getFullYear() * 12 + exp.getMonth())) : 999;
+        expiredItems.push({
+          mst: company.mst,
+          companyName: company.name,
+          service: name,
+          expiryText: exp ? ((exp.getMonth() + 1) + "/" + exp.getFullYear()) : "Chưa rõ",
+          monthsAgo,
+          est,
+          id: service.idKpi || service.id || ""
+        });
+      }
+    });
+  });
+
+  const titleMap = { total: "Tổng quan doanh nghiệp & dịch vụ", active: "Sức khỏe nhóm đang hoạt động", expired: "Cảnh báo dịch vụ hết hạn" };
+  setText("statsModalTitle", titleMap[state.statsMode] || "Thống kê");
+  setText("statsSummary", "MST: " + selectedMst + " · Tổng số gói: " + packageCount);
+
+  /* 1. Mini KPI cards strip */
+  const miniEl = document.getElementById("statsMiniCards");
+  if (miniEl) {
+    if (state.statsMode === "total") {
+      const avg = selectedMst ? (packageCount / selectedMst).toFixed(1) : "0";
+      miniEl.innerHTML =
+        '<div class="col-4"><div class="stats-mini-card"><div class="stats-mini-label">Tổng MST</div><div class="stats-mini-val text-primary">' + selectedMst + '</div></div></div>' +
+        '<div class="col-4"><div class="stats-mini-card"><div class="stats-mini-label">Tổng số gói</div><div class="stats-mini-val">' + packageCount + '</div></div></div>' +
+        '<div class="col-4"><div class="stats-mini-card"><div class="stats-mini-label">Trung bình gói / MST</div><div class="stats-mini-val text-info">' + avg + '</div></div></div>';
+    } else if (state.statsMode === "active") {
+      const pct = companies.length ? Math.round((selectedMst / companies.length) * 100) : 0;
+      const safePct = packageCount ? Math.round((activeHealth.safe / packageCount) * 100) : 0;
+      miniEl.innerHTML =
+        '<div class="col-4"><div class="stats-mini-card"><div class="stats-mini-label">MST đang hoạt động</div><div class="stats-mini-val text-success">' + selectedMst + ' (' + pct + '%)</div></div></div>' +
+        '<div class="col-4"><div class="stats-mini-card"><div class="stats-mini-label">Gói còn trên 3 tháng</div><div class="stats-mini-val text-primary">' + activeHealth.safe + ' (' + safePct + '%)</div></div></div>' +
+        '<div class="col-4"><div class="stats-mini-card"><div class="stats-mini-label">Gói sắp tới hạn (≤3T)</div><div class="stats-mini-val text-warning">' + (activeHealth.twoThree + activeHealth.one + activeHealth.current) + '</div></div></div>';
+    } else {
+      const recentCnt = expiredItems.filter(x => x.monthsAgo <= 3).length;
+      miniEl.innerHTML =
+        '<div class="col-4"><div class="stats-mini-card"><div class="stats-mini-label">Gói hết hạn</div><div class="stats-mini-val text-danger">' + packageCount + '</div></div></div>' +
+        '<div class="col-4"><div class="stats-mini-card"><div class="stats-mini-label">Mới hết hạn (≤3 tháng)</div><div class="stats-mini-val text-warning">' + recentCnt + '</div></div></div>' +
+        '<div class="col-4"><div class="stats-mini-card"><div class="stats-mini-label">Ước tính chưa gia hạn</div><div class="stats-mini-val text-danger">' + formatVnd(totalEstExpired) + '</div></div></div>';
+    }
+  }
+
+  /* 2. Mode-specific Visual Panel */
+  const visualEl = document.getElementById("statsVisualPanel");
+  state.statsChart?.destroy();
+  const isDark = document.documentElement.getAttribute("data-bs-theme") === "dark";
+  const tickColor = isDark ? "#cbd5e1" : "#334155";
+  const gridColor = isDark ? "rgba(148,163,184,0.16)" : "rgba(15,27,56,0.08)";
+
+  const rows = Array.from(serviceMap.entries()).sort((a, b) => b[1].total - a[1].total || a[0].localeCompare(b[0], "vi"));
+
+  if (visualEl) {
+    if (state.statsMode === "total") {
+      visualEl.innerHTML =
+        '<div class="col-12"><div class="analytics-card">' +
+          '<div class="fw-semibold small mb-2"><i class="fa-solid fa-chart-bar text-primary me-1"></i>Phân bổ trạng thái theo từng dịch vụ</div>' +
+          '<div class="stats-chart-wrap"><canvas id="statsChart"></canvas></div>' +
+        '</div></div>';
+      const topRows = rows.slice(0, 8);
+      const canvas = document.getElementById("statsChart");
+      if (canvas && topRows.length) {
+        state.statsChart = new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels: topRows.map(e => e[0]),
+            datasets: [
+              { label: "Còn hạn", data: topRows.map(e => e[1].active), backgroundColor: "#0f9d76" },
+              { label: "2–3 tháng", data: topRows.map(e => e[1].twoThree), backgroundColor: "#eab308" },
+              { label: "1 tháng", data: topRows.map(e => e[1].one), backgroundColor: "#f97316" },
+              { label: "Hạn tháng này", data: topRows.map(e => e[1].current), backgroundColor: "#ef4444" },
+              { label: "Hết hạn", data: topRows.map(e => e[1].expired), backgroundColor: "#64748b" }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } },
+              y: { stacked: true, ticks: { color: tickColor }, grid: { display: false } }
+            },
+            plugins: { legend: { position: "bottom", labels: { color: tickColor, boxWidth: 10, font: { size: 11 } } } }
+          }
+        });
+      }
+    } else if (state.statsMode === "active") {
+      activeCompanyRanks.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "vi"));
+      const top5 = activeCompanyRanks.slice(0, 5);
+      const top5Html = top5.length
+        ? top5.map((c, idx) =>
+            '<div class="top-dn-item" onclick="openDetailFromStats(\'' + encodeArg(c.mst) + '\')">' +
+              '<span class="text-truncate"><strong class="text-primary me-2">#' + (idx + 1) + '</strong>' + escapeHtml(c.name) + ' <small class="text-secondary">(' + escapeHtml(c.mst) + ')</small></span>' +
+              '<span class="badge rounded-pill text-bg-success">' + c.count + ' gói</span>' +
+            '</div>'
+          ).join("")
+        : '<div class="text-secondary small text-center py-3">Chưa có dữ liệu.</div>';
+      visualEl.innerHTML =
+        '<div class="col-12 col-lg-5"><div class="analytics-card">' +
+          '<div class="fw-semibold small mb-2"><i class="fa-solid fa-heart-pulse text-success me-1"></i>Phân bổ vòng đời hạn dùng</div>' +
+          '<div class="stats-chart-wrap" style="height:210px"><canvas id="statsChart"></canvas></div>' +
+        '</div></div>' +
+        '<div class="col-12 col-lg-7"><div class="analytics-card">' +
+          '<div class="fw-semibold small mb-2"><i class="fa-solid fa-ranking-star text-warning me-1"></i>Top 5 doanh nghiệp dùng nhiều gói nhất <small class="text-secondary fw-normal">(bấm để xem chi tiết)</small></div>' +
+          top5Html +
+        '</div></div>';
+      const canvas = document.getElementById("statsChart");
+      if (canvas) {
+        state.statsChart = new Chart(canvas, {
+          type: "doughnut",
+          data: {
+            labels: ["Còn > 3 tháng", "2–3 tháng", "1 tháng", "Hạn tháng này"],
+            datasets: [{
+              data: [activeHealth.safe, activeHealth.twoThree, activeHealth.one, activeHealth.current],
+              backgroundColor: ["#0f9d76", "#eab308", "#f97316", "#ef4444"],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "60%",
+            plugins: { legend: { position: "bottom", labels: { color: tickColor, boxWidth: 10, font: { size: 11 } } } }
+          }
+        });
+      }
+    } else {
+      visualEl.innerHTML = "";
+    }
+  }
+
+  /* 3. Tabs visibility (only show 2 tabs for expired mode) */
+  const tabsEl = document.getElementById("statsTabs");
+  if (tabsEl) {
+    tabsEl.hidden = state.statsMode !== "expired";
+    if (state.statsMode !== "expired") {
+      bootstrap.Tab.getOrCreateInstance(document.getElementById("statsTabServiceBtn")).show();
+    } else {
+      setText("statsActionCount", expiredItems.length);
+      bootstrap.Tab.getOrCreateInstance(document.getElementById("statsTabActionBtn")).show();
+    }
+  }
+
+  /* 4. Service summary table (clickable service name) */
+  const tbody = $("#statsTableBody");
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Không có dữ liệu.</td></tr>';
+  } else {
+    tbody.innerHTML = rows.map((entry, index) => {
+      const name = entry[0], row = entry[1];
+      return '<tr>' +
+        '<td class="text-center">' + (index + 1) + '</td>' +
+        '<td><span class="stats-svc-link" onclick="filterMainByService(\'' + encodeArg(name) + '\')">' + escapeHtml(name) + '</span></td>' +
+        '<td class="text-center"><span class="status-badge status-active">' + row.active + '</span></td>' +
+        '<td class="text-center"><span class="status-badge status-warning">' + row.twoThree + '</span></td>' +
+        '<td class="text-center"><span class="status-badge status-orange">' + row.one + '</span></td>' +
+        '<td class="text-center"><span class="status-badge status-danger">' + row.current + '</span></td>' +
+        '<td class="text-center"><span class="status-badge status-secondary">' + row.expired + '</span></td>' +
+        '<td class="text-center"><strong>' + row.total + '</strong></td>' +
+        '</tr>';
+    }).join("");
+  }
+
+  /* 5. Actionable expired list sorted most-recent first */
+  const actionBody = document.getElementById("statsActionTableBody");
+  if (actionBody) {
+    expiredItems.sort((a, b) => a.monthsAgo - b.monthsAgo || b.est - a.est);
+    if (!expiredItems.length) {
+      actionBody.innerHTML = '<tr><td colspan="7" class="empty-state">Không có dịch vụ hết hạn cần xử lý.</td></tr>';
+    } else {
+      actionBody.innerHTML = expiredItems.map((item, idx) => {
+        const badge = item.monthsAgo <= 3
+          ? '<span class="badge text-bg-warning">Mới hết hạn (' + item.monthsAgo + 'T)</span>'
+          : '<span class="badge text-bg-secondary">Ngừng lâu (' + (item.monthsAgo >= 999 ? "?" : item.monthsAgo + "T") + ')</span>';
+        return '<tr>' +
+          '<td class="text-center">' + (idx + 1) + '</td>' +
+          '<td><a href="javascript:void(0)" class="fw-semibold text-decoration-none" onclick="openDetailFromStats(\'' + encodeArg(item.mst) + '\')">' + escapeHtml(item.companyName) + '</a><div class="small text-secondary">' + escapeHtml(item.mst) + '</div></td>' +
+          '<td>' + escapeHtml(item.service) + '</td>' +
+          '<td class="text-center">' + escapeHtml(item.expiryText) + '</td>' +
+          '<td class="text-center">' + badge + '</td>' +
+          '<td class="text-end fw-semibold">' + (item.est ? formatVnd(item.est) : '<span class="text-secondary">—</span>') + '</td>' +
+          '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-primary" onclick="openDetailFromStats(\'' + encodeArg(item.mst) + '\')"><i class="fa-solid fa-eye me-1"></i>Xem</button></td>' +
+          '</tr>';
+      }).join("");
+    }
+  }
+
+  bootstrap.Modal.getOrCreateInstance($("#statsModal")).show();
+};
 </script>
 </body>
 </html>
