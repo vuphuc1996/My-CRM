@@ -553,6 +553,8 @@
     :focus-visible { outline: 3px solid #1f5ae066; outline-offset: 2px; }
   </style>
 <style>
+    .main-table-wrap { max-height: 410px; overflow: auto; }
+    .main-table-wrap thead th { position: sticky; top: 0; z-index: 2; }
     .form-collapsed .section-body { display: none; }
     #formSection { scroll-margin-top: 80px; }
     .form-collapsed .when-open, #formSection:not(.form-collapsed) .when-closed { display: none; }
@@ -1300,12 +1302,6 @@
                 <tr>
                   <th>
                     STT
-                  </th>
-                  <th>
-                    Tên doanh nghiệp
-                  </th>
-                  <th>
-                    MST
                   </th>
                   <th>
                     Người liên hệ
@@ -3200,8 +3196,6 @@ function renderCompanyDetail(mst) {
       : "";
     return '<tr>' +
       '<td>' + (index + 1) + '</td>' +
-      '<td>' + escapeHtml(service.name) + '</td>' +
-      '<td>' + escapeHtml(service.mst) + '</td>' +
       '<td>' + escapeHtml(service.contactName) + '</td>' +
       '<td>' + escapeHtml(service.contactPhone) + '</td>' +
       '<td>' + escapeHtml(service.contactEmail) + '</td>' +
