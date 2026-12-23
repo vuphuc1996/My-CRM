@@ -530,6 +530,28 @@
       #filterTransYear{width:88px;min-width:88px}
     }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <style id="theme-2027">
+    :root { --ink: #14213d; --app-primary: #1f5ae0; --app-bg: #f3f5f9; --app-border: #dde3ee; --bs-body-font-family: "Be Vietnam Pro", system-ui, sans-serif; }
+    body { background: var(--app-bg); font-family: var(--bs-body-font-family); font-variant-numeric: tabular-nums; }
+    .app-navbar { background: var(--ink) !important; border: 0; }
+    .app-navbar .app-brand, .app-navbar .app-subtitle, .app-navbar .text-primary { color: #fff !important; }
+    .app-navbar .container-fluid .btn:not(.dropdown-toggle) { color: #fff; border-color: #ffffff66; }
+    .section-card { border: 1px solid var(--app-border); border-radius: 10px; box-shadow: none; }
+    .section-header { background: #fff; border-bottom: 1px solid var(--app-border); }
+    .kpi-card { border: 1px solid var(--app-border); border-left: 5px solid var(--app-primary); border-radius: 8px; background: #fff; color: var(--ink); box-shadow: none; }
+    .kpi-card::after { display: none; }
+    .kpi-card .kpi-label, .kpi-card .kpi-value { color: var(--ink); }
+    .kpi-card-success { border-left-color: #0f8a6c; }
+    .kpi-card-secondary { border-left-color: #76819a; }
+    .kpi-card-warning { border-left-color: #d98200; }
+    .app-table thead th { background: #eaeef6; color: var(--ink); text-transform: none; letter-spacing: 0; }
+    .app-table tbody tr:hover { background: #eef3ff; }
+    .btn, .form-control, .form-select { border-radius: 7px; }
+    .btn-primary { background: var(--app-primary); border-color: var(--app-primary); }
+    .modal-content { border: 0; border-radius: 12px; }
+    :focus-visible { outline: 3px solid #1f5ae066; outline-offset: 2px; }
+  </style>
 </head>
 <body>
   <!-- ==================== LOADING ==================== -->
@@ -929,20 +951,12 @@
               </label>
               <div class="input-group">
                 <input
-                  type="password"
+                  type="text"
                   id="formPass"
                   class="form-control"
                   autocomplete="new-password"
                   placeholder="Mật khẩu...">
-                <button
-                  type="button"
-                  id="btnToggleFormPass"
-                  class="btn btn-outline-secondary"
-                  title="Hiện hoặc ẩn mật khẩu"
-                  aria-label="Hiện hoặc ẩn mật khẩu"
-                  onclick="toggleFormPassword()">
-                  <i class="fa-solid fa-eye"></i>
-                </button>
+                
               </div>
             </div>
             <div class="col-12 col-md-6 col-xl-4">
@@ -1085,7 +1099,7 @@
                 id="searchQuery"
                 class="form-control"
                 autocomplete="off"
-                placeholder="Tìm theo MST hoặc tên doanh nghiệp...">
+                placeholder="Tìm theo MST, tên hoặc tài khoản dịch vụ...">
               <button
                 type="button"
                 id="btnClearSearch"
@@ -3049,7 +3063,8 @@ function renderMainTable() {
   const filteredCompanies = allCompanies.filter(company => {
     const matchesSearch = !query ||
       normalizeSearchText(company.mst).includes(query) ||
-      normalizeSearchText(company.name).includes(query);
+      normalizeSearchText(company.name).includes(query) ||
+      company.services.some(service => normalizeSearchText(service.user).includes(query));
     /* Trạng thái được xét trên đúng các gói của dịch vụ đang chọn */
     const matchesPackage = (filterService === "all" && filterStatus === "all") ||
       company.services.some((service, i) =>
@@ -3059,6 +3074,8 @@ function renderMainTable() {
   });
   setText("companyFilterCount", "Hiển thị " + filteredCompanies.length + " / " + allCompanies.length + " doanh nghiệp");
 
+  sortCompanies(filteredCompanies);
+  state.filteredCompanies = filteredCompanies;
   if (!filteredCompanies.length) {
     tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fa-solid fa-magnifying-glass fs-4 d-block mb-2"></i>Không tìm thấy kết quả phù hợp.</td></tr>';
   } else {
@@ -3197,9 +3214,10 @@ function renderCompanyDetail(mst) {
       '<td class="text-center"><span class="status-badge ' + status.cssClass + '" title="' + escapeHtml(statusTitle(status)) + '">' + escapeHtml(status.text) + '</span></td>' +
       '<td>' + escapeHtml(service.note) + '</td>' +
       '<td class="text-center">' + linkHtml + '</td>' +
-      '<td>' + escapeHtml(service.user) + '</td>' +
+      '<td class="text-nowrap">' + escapeHtml(service.user) + (service.user ? ' <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" title="Sao chép tài khoản" aria-label="Sao chép tài khoản" onclick="copySupport(' + globalIndex + ',false)"><i class="fa-regular fa-copy"></i></button>' : '') + '</td>' +
       '<td>' + passwordCellHtml(service.pass, globalIndex) + '</td>' +
       '<td><div class="btn-group btn-group-sm">' +
+        '<button type="button" class="btn btn-outline-success" title="Sao chép thông tin đăng nhập" aria-label="Sao chép thông tin đăng nhập" onclick="copySupport(' + globalIndex + ',true)"><i class="fa-solid fa-headset"></i></button>' +
         '<button type="button" class="btn btn-outline-warning" title="Sửa thông tin dịch vụ" aria-label="Sửa thông tin dịch vụ" onclick="loadSingleServiceToForm(' + globalIndex + ')"><i class="fa-solid fa-pen"></i></button>' +
         '<button type="button" class="btn btn-outline-info" title="Gia hạn dịch vụ" aria-label="Gia hạn dịch vụ" onclick="openQuickRenewModal(\'' + encodeArg(service.mst) + '\',\'' + encodeArg(service.service) + '\',\'' + encodeArg(service.id) + '\')"><i class="fa-solid fa-clock-rotate-left"></i></button>' +
       '</div></td>' +
@@ -3288,11 +3306,8 @@ function renderCompanyHistory(services) {
 /* ===== Mật khẩu dịch vụ: ẩn mặc định, bấm mới hiện (tự ẩn lại sau 15 giây) ===== */
 function passwordCellHtml(value, globalIndex) {
   if (!String(value ?? "").trim()) return '<span class="text-secondary">—</span>';
-  return '<span class="pw-cell text-nowrap" data-index="' + globalIndex + '">' +
-    '<span class="pw-text" data-visible="0">••••••••</span>' +
-    '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ms-2" title="Hiện hoặc ẩn mật khẩu" aria-label="Hiện hoặc ẩn mật khẩu" onclick="togglePasswordCell(this)"><i class="fa-solid fa-eye"></i></button>' +
-    '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ms-1" title="Sao chép mật khẩu" aria-label="Sao chép mật khẩu" onclick="copyPasswordCell(this)"><i class="fa-regular fa-copy"></i></button>' +
-    '</span>';
+  return '<span class="pw-cell text-nowrap" data-index="' + globalIndex + '"><span class="user-select-all">' + escapeHtml(value) + '</span>' +
+    '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 ms-2" title="Sao chép mật khẩu" aria-label="Sao chép mật khẩu" onclick="copyPasswordCell(this)"><i class="fa-regular fa-copy"></i></button></span>';
 }
 function hidePasswordText(text) {
   clearTimeout(text._timer);
@@ -4679,6 +4694,7 @@ function openChartModal() {
           if (!date) {
             return;
           }
+          if ($("#chartPaidOnly")?.checked && item.transStatus !== "YES") return;
           const amount =
             Number(
               item.transAmount
@@ -5223,5 +5239,198 @@ $("#serviceForm")
       });
     }
   </script>
+<script>
+/* ===== Báo cáo: đã thu / chưa thu, công nợ, theo dịch vụ, dự báo, kiểm tra dữ liệu ===== */
+const report = { tab: "debt", rows: [] };
+const money = item => Number(item.transAmount) || 0;
+const keyOf = item => String(item.mst || "").trim() + "|" + normalizeSearchText(item.service);
+function unpaidItems() {
+  return (state.kpiServices || []).filter(i => i.transStatus !== "YES" && money(i) > 0)
+    .sort((a, b) => (parseDateString(a.startDate) || 0) - (parseDateString(b.startDate) || 0));
+}
+function buildReport(tab) {
+  const kpi = state.kpiServices || [], raw = state.rawServices || [];
+  if (tab === "debt") return [["MST", "Doanh nghiệp", "Dịch vụ", "Ngày GD", "Số tiền"],
+    ...unpaidItems().map(i => [i.mst, i.name, i.service, formatDateToString(i.startDate), money(i)])];
+  if (tab === "service") {
+    const year = Number(getValue("filterTransYear")) || new Date().getFullYear(), map = new Map();
+    kpi.forEach(i => {
+      const d = parseDateString(i.startDate);
+      if (!d || d.getFullYear() !== year) return;
+      const row = map.get(i.service) || [i.service, 0, 0, 0];
+      row[1] += money(i);
+      row[i.transStatus === "YES" ? 2 : 3] += money(i);
+      map.set(i.service, row);
+    });
+    return [["Dịch vụ (" + year + ")", "Doanh số", "Đã thu", "Chưa thu"], ...[...map.values()].sort((a, b) => b[1] - a[1])];
+  }
+  if (tab === "forecast") {
+    const last = new Map();
+    [...kpi].sort((a, b) => (parseDateString(a.startDate) || 0) - (parseDateString(b.startDate) || 0))
+      .forEach(i => { if (money(i) > 0) last.set(keyOf(i), money(i)); });
+    const now = new Date(), rows = [["Tháng hết hạn", "Số gói", "Dự kiến (giá kỳ trước)", "Gói chưa có giá"]];
+    for (let n = 0; n < 6; n++) {
+      const m = new Date(now.getFullYear(), now.getMonth() + n, 1);
+      const due = raw.filter(i => { const d = parseDateString(i.expiryDate); return d && d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth(); });
+      rows.push([(m.getMonth() + 1) + "/" + m.getFullYear(), due.length, due.reduce((s, i) => s + (last.get(keyOf(i)) || 0), 0), due.filter(i => !last.has(keyOf(i))).length]);
+    }
+    return rows;
+  }
+  const rows = [["MST", "Doanh nghiệp", "Dịch vụ", "Vấn đề"]], names = new Map();
+  const known = new Set((state.services || []).map(s => normalizeSearchText(s.service)));
+  const add = (i, issue) => rows.push([i.mst, i.name, i.service, issue]);
+  raw.forEach(i => {
+    if (!parseDateString(i.expiryDate)) add(i, "Thiếu ngày hết hạn");
+    if (!known.has(normalizeSearchText(i.service))) add(i, "Dịch vụ không có trong cấu hình");
+    const name = normalizeSearchText(i.name);
+    if (!names.has(i.mst)) names.set(i.mst, name);
+    else if (names.get(i.mst) !== name) add(i, "Cùng MST nhưng khác tên doanh nghiệp");
+  });
+  kpi.filter(i => !money(i)).forEach(i => add(i, "Giao dịch chưa có số tiền"));
+  return rows;
+}
+function showReport(tab) {
+  report.tab = tab;
+  report.rows = buildReport(tab);
+  const [head, ...body] = report.rows;
+  const moneyCol = h => /Số tiền|Doanh số|thu$|Dự kiến/.test(h);
+  $("#reportTable").innerHTML = "<thead><tr>" + head.map(h => "<th>" + escapeHtml(h) + "</th>").join("") + "</tr></thead><tbody>" +
+    (body.length ? body.map(r => "<tr>" + r.map((v, c) => "<td>" + escapeHtml(moneyCol(head[c]) ? formatVnd(v) : String(v ?? "")) + "</td>").join("") + "</tr>").join("")
+      : '<tr><td colspan="' + head.length + '" class="empty-state">Không có dữ liệu.</td></tr>') + "</tbody>";
+  document.querySelectorAll("#reportModal [data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  bootstrap.Modal.getOrCreateInstance($("#reportModal")).show();
+}
+function downloadCsv(rows, fileName) {
+  const cell = v => {
+    let t = String(v ?? "");
+    /* giữ số 0 đầu của MST và chặn công thức lạ khi mở bằng Excel */
+    if (typeof v !== "number" && /^[=+\-@]|^0\d/.test(t)) t = "\t" + t;
+    return '"' + t.replace(/"/g, '""') + '"';
+  };
+  const blob = new Blob(["\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName + "-" + new Date().toISOString().slice(0, 10) + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportCompanies() {
+  const service = getValue("filterService") || "all", status = getValue("filterExpiryStatus");
+  const rows = [["MST", "Doanh nghiệp", "Dịch vụ", "Ngày hết hạn", "Trạng thái"]];
+  (state.filteredCompanies || []).forEach(c => c.services.forEach((s, i) => {
+    if (service !== "all" && normalizeSearchText(s.service) !== service) return;
+    if (status !== "all" && c.statuses[i].code !== status) return;
+    rows.push([c.mst, c.name, s.service, formatDateToString(s.expiryDate), c.statuses[i].text]);
+  }));
+  downloadCsv(rows, "danh-sach-doanh-nghiep");
+}
+function renderReportSummary() {
+  const month = Number(getValue("filterTransMonth")), year = Number(getValue("filterTransYear"));
+  let paid = 0, unpaid = 0;
+  (state.kpiServices || []).forEach(i => {
+    const d = parseDateString(i.startDate);
+    if (!d || d.getMonth() + 1 !== month || d.getFullYear() !== year) return;
+    if (i.transStatus === "YES") paid += money(i); else unpaid += money(i);
+  });
+  const debt = unpaidItems();
+  setText("reportMonth", "Tháng " + month + "/" + year + ": đã thu " + formatVnd(paid) + " · chưa thu " + formatVnd(unpaid));
+  setText("reportDebt", "Tổng công nợ: " + formatVnd(debt.reduce((s, i) => s + money(i), 0)) + " (" + debt.length + " giao dịch)");
+}
+(function installReport() {
+  const section = $("#searchQuery").closest("section");
+  section.insertAdjacentHTML("beforebegin", '<div class="section-card p-3 d-flex flex-wrap gap-2 align-items-center justify-content-between"><div><strong id="reportDebt" class="text-danger"></strong><div id="reportMonth" class="small text-secondary"></div></div><button type="button" class="btn btn-outline-primary" onclick="showReport(\'debt\')"><i class="fa-solid fa-table-list me-1"></i>Báo cáo</button></div>');
+  $("#companyFilterCount").insertAdjacentHTML("beforebegin", '<button type="button" class="btn btn-sm btn-outline-success mb-2" onclick="exportCompanies()"><i class="fa-solid fa-file-csv me-1"></i>Xuất danh sách đang lọc</button>');
+  const tabs = [["debt", "Công nợ"], ["service", "Theo dịch vụ"], ["forecast", "Dự báo 6 tháng"], ["check", "Kiểm tra dữ liệu"]]
+    .map(t => '<button type="button" class="btn btn-outline-primary btn-sm" data-tab="' + t[0] + '" onclick="showReport(\'' + t[0] + '\')">' + t[1] + '</button>').join("");
+  document.body.insertAdjacentHTML("beforeend", '<div class="modal fade" id="reportModal" tabindex="-1"><div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-sm-down"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Báo cáo</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div><div class="modal-body"><div class="d-flex flex-wrap gap-2 mb-3">' + tabs + '<button type="button" class="btn btn-success btn-sm ms-auto" onclick="downloadCsv(report.rows, \'bao-cao-\' + report.tab)">Xuất CSV</button></div><div class="table-responsive"><table class="table table-hover app-table" id="reportTable"></table></div></div></div></div></div>');
+  $("#revenueChart").parentElement.insertAdjacentHTML("beforebegin", '<div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="chartPaidOnly" onchange="updateChart()"><label class="form-check-label" for="chartPaidOnly">Chỉ tính tiền đã thu</label></div>');
+  const baseRender = renderTransactionTable;
+  renderTransactionTable = function () { baseRender(); renderReportSummary(); };
+})();
+</script>
+<script>
+/* ===== Sắp xếp, mở nhanh bằng bản lưu, tự đăng xuất ===== */
+const CACHE_KEY = "crm_data_v1", ACTIVE_KEY = "crm_last_active", IDLE_MS = 30 * 60 * 1000;
+function sortCompanies(list) {
+  const mode = getValue("sortCompanies");
+  if (mode === "debt") {
+    const debt = {};
+    unpaidItems().forEach(i => { const k = String(i.mst).trim(); debt[k] = (debt[k] || 0) + money(i); });
+    list.sort((a, b) => (debt[b.mst] || 0) - (debt[a.mst] || 0));
+  } else if (mode === "expiry") {
+    const service = getValue("filterService") || "all";
+    const next = c => Math.min(...c.services.map((s, i) =>
+      (service === "all" || normalizeSearchText(s.service) === service) && c.statuses[i].daysLeft >= 0 ? c.statuses[i].daysLeft : 1e9));
+    list.sort((a, b) => next(a) - next(b));
+  }
+}
+(function installExtras() {
+  $("#companyFilterCount").insertAdjacentHTML("beforebegin", '<select id="sortCompanies" class="form-select form-select-sm w-auto d-inline-block mb-2 ms-2" aria-label="Sắp xếp" onchange="renderMainTable()"><option value="">Thứ tự mặc định</option><option value="expiry">Sắp hết hạn trước</option><option value="debt">Công nợ nhiều nhất</option></select>');
+
+  /* Tự đăng xuất sau 30 phút không thao tác, tính cả lúc đã đóng tab */
+  const touch = () => { try { localStorage.setItem(ACTIVE_KEY, Date.now()); } catch (e) {} };
+  const expired = () => { const t = Number(localStorage.getItem(ACTIVE_KEY)); return t && Date.now() - t > IDLE_MS; };
+  const check = () => { if (readSession() && expired()) { localStorage.removeItem(CACHE_KEY); logout(); return true; } return false; };
+  if (check()) return;
+  ["pointerdown", "keydown", "scroll"].forEach(n => document.addEventListener(n, () => { if (!check()) touch(); }, true));
+  setInterval(check, 30000);
+  const baseWrite = writeSession;
+  writeSession = session => { touch(); return baseWrite(session); };
+  const baseLogout = logout;
+  logout = () => { localStorage.removeItem(CACHE_KEY); baseLogout(); };
+
+  /* Hiện ngay bản lưu lần trước (không chứa mật khẩu), chỉ cho xem đến khi đồng bộ xong */
+  let stale = false;
+  ["click", "submit", "change"].forEach(n => document.addEventListener(n, e => {
+    if (!stale || e.target.closest(".modal [data-bs-dismiss], .swal2-container, #loginOverlay")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    notify.warning("Đang đồng bộ, vui lòng chờ. Nếu lâu quá, hãy tải lại trang.");
+  }, true));
+  const baseButton = updateInitializeButton;
+  updateInitializeButton = status => { stale = false; baseButton(status); setTimeout(saveCache, 0); };
+  function saveCache() {
+    try {
+      const data = { raw: state.rawServices, kpi: state.kpiServices, services: state.services };
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data, (k, v) => k === "pass" ? undefined : v));
+    } catch (e) {}
+  }
+  const baseLoad = loadDataFromDrive;
+  loadDataFromDrive = options => {
+    if (!state.rawServices.length && readSession()) {
+      try {
+        const data = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (data) {
+          state.rawServices = data.raw.map(i => ({ ...i, expiryDate: parseDateString(i.expiryDate) }));
+          state.kpiServices = data.kpi;
+          state.services = data.services;
+          stale = true;
+          updateServiceUI();
+          renderMainTable();
+          return baseLoad({ ...options, silent: true });
+        }
+      } catch (e) {}
+    }
+    return baseLoad(options);
+  };
+})();
+</script>
+<script>
+/* Sao chép nhanh khi hỗ trợ khách */
+async function copySupport(index, full) {
+  const item = state.rawServices[index];
+  if (!item) return;
+  const text = full
+    ? [["Dịch vụ", item.service], ["Link", item.link], ["Tài khoản", item.user], ["Mật khẩu", item.pass]]
+        .filter(row => row[1]).map(row => row[0] + ": " + row[1]).join("\n")
+    : String(item.user || "");
+  try {
+    await navigator.clipboard.writeText(text);
+    notify.success(full ? "Đã sao chép thông tin đăng nhập." : "Đã sao chép tài khoản.");
+  } catch (error) {
+    notify.error("Trình duyệt không cho sao chép tự động.");
+  }
+}
+</script>
 </body>
 </html>
