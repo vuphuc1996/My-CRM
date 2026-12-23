@@ -555,7 +555,7 @@
 <style>
     .form-collapsed .section-body { display: none; }
     #formSection { scroll-margin-top: 80px; }
-    .main-table-wrap { max-height: none; }
+    .form-collapsed .when-open, #formSection:not(.form-collapsed) .when-closed { display: none; }
   </style>
 </head>
 <body>
@@ -728,190 +728,10 @@
         </div>
       </div>
     </div>
-    <!-- ==================== COMPANY ==================== -->
-    <section class="section-card">
-      <div class="section-header">
-        <div>
-          <h3 class="section-title">
-            <i class="fa-solid fa-building text-primary"></i>
-            Danh sách doanh nghiệp
-          </h3>
-          <span class="section-subtitle">
-            Click dòng để xem chi tiết doanh nghiệp
-          </span>
-        </div>
-      </div>
-      <div class="section-body">
-        <div class="row g-2 mb-3">
-          <div class="col-12 col-lg-6">
-            <div class="input-group search-group">
-              <span class="input-group-text">
-                <i class="fa-solid fa-magnifying-glass text-secondary"></i>
-              </span>
-              <input
-                type="text"
-                id="searchQuery"
-                class="form-control"
-                autocomplete="off"
-                placeholder="Tìm theo MST, tên hoặc tài khoản dịch vụ...">
-              <button
-                type="button"
-                id="btnClearSearch"
-                class="search-clear-btn"
-                title="Xóa nội dung tìm kiếm"
-                aria-label="Xóa nội dung tìm kiếm"
-                hidden>
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-            </div>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <select
-              id="filterService"
-              class="form-select"
-              aria-label="Lọc theo dịch vụ">
-              <option value="all">Tất cả dịch vụ</option>
-            </select>
-          </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <select
-              id="filterExpiryStatus"
-              class="form-select">
-              <option value="all">
-                Tất cả trạng thái
-              </option>
-              <option value="con-han">
-                Còn hạn
-              </option>
-              <option value="sap-het-2-3">
-                Còn 2–3 tháng
-              </option>
-              <option value="sap-het-1">
-                Còn 1 tháng
-              </option>
-              <option value="han-trong-thang">
-                Hạn tháng này
-              </option>
-              <option value="het-han">
-                Hết hạn / Ngừng sử dụng
-              </option>
-            </select>
-          </div>
-        </div>
-        <div id="companyFilterCount" class="small text-secondary mb-2" aria-live="polite"></div>
-        <div class="table-wrap main-table-wrap">
-          <table
-            class="table table-hover app-table">
-            <thead>
-              <tr>
-                <th class="text-center">
-                  STT
-                </th>
-                <th>
-                  MST
-                </th>
-                <th>
-                  Tên doanh nghiệp
-                </th>
-                <th class="text-center">
-                  Gói hết hạn
-                </th>
-                <th class="text-center">
-                  Trạng thái
-                </th>
-                <th class="text-center">
-                  Hành động
-                </th>
-              </tr>
-            </thead>
-            <tbody id="mainTableBody">
-              <tr>
-                <td
-                  colspan="6"
-                  class="empty-state">
-                  Đang tải dữ liệu từ Google Drive...
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-    <!-- ==================== TRANSACTION ==================== -->
-    <section class="section-card">
-      <div class="section-header">
-        <div>
-          <h3 class="section-title">
-            <i class="fa-solid fa-money-bill-transfer text-warning"></i>
-            Giao dịch theo tháng
-          </h3>
-          <span class="section-subtitle">
-            Danh sách gia hạn và giao dịch phát sinh từ KPI
-          </span>
-        </div>
-        <div class="d-flex gap-2">
-          <select
-            id="filterTransMonth"
-            class="form-select form-select-sm">
-          </select>
-          <select
-            id="filterTransYear"
-            class="form-select form-select-sm">
-          </select>
-        </div>
-      </div>
-      <div class="section-body p-0">
-        <div class="table-wrap transaction-table-wrap">
-          <table
-            class="table table-hover app-table">
-            <thead>
-              <tr>
-                <th class="text-center">
-                  STT
-                </th>
-                <th>
-                  Tên doanh nghiệp
-                </th>
-                <th>
-                  MST
-                </th>
-                <th>
-                  Dịch vụ
-                </th>
-                <th>
-                  Ngày GD
-                </th>
-                <th>
-                  Loại GD
-                </th>
-                <th class="text-end">
-                  Số tiền
-                </th>
-                <th class="text-center">
-                  Thanh toán
-                </th>
-                <th class="text-center">
-                  Hành động
-                </th>
-              </tr>
-            </thead>
-            <tbody id="transactionTableBody">
-              <tr>
-                <td
-                  colspan="9"
-                  class="empty-state">
-                  Đang nạp dữ liệu...
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
     <!-- ==================== FORM ==================== -->
     <section id="formSection" class="form-collapsed section-card">
       <div class="section-header">
-        <button type="button" class="btn btn-primary btn-sm order-last ms-auto" onclick="document.getElementById('formSection').classList.toggle('form-collapsed')">Mở / đóng biểu mẫu</button>
+        <button type="button" class="btn btn-primary btn-sm order-last ms-auto" onclick="document.getElementById('formSection').classList.toggle('form-collapsed')"><span class="when-closed">Mở biểu mẫu</span><span class="when-open">Thu gọn</span></button>
         <div>
           <h3 class="section-title">
             <i class="fa-solid fa-file-circle-plus"></i>
@@ -1187,6 +1007,186 @@
             </button>
           </div>
         </form>
+      </div>
+    </section>
+    <!-- ==================== TRANSACTION ==================== -->
+    <section class="section-card">
+      <div class="section-header">
+        <div>
+          <h3 class="section-title">
+            <i class="fa-solid fa-money-bill-transfer text-warning"></i>
+            Giao dịch theo tháng
+          </h3>
+          <span class="section-subtitle">
+            Danh sách gia hạn và giao dịch phát sinh từ KPI
+          </span>
+        </div>
+        <div class="d-flex gap-2">
+          <select
+            id="filterTransMonth"
+            class="form-select form-select-sm">
+          </select>
+          <select
+            id="filterTransYear"
+            class="form-select form-select-sm">
+          </select>
+        </div>
+      </div>
+      <div class="section-body p-0">
+        <div class="table-wrap transaction-table-wrap">
+          <table
+            class="table table-hover app-table">
+            <thead>
+              <tr>
+                <th class="text-center">
+                  STT
+                </th>
+                <th>
+                  Tên doanh nghiệp
+                </th>
+                <th>
+                  MST
+                </th>
+                <th>
+                  Dịch vụ
+                </th>
+                <th>
+                  Ngày GD
+                </th>
+                <th>
+                  Loại GD
+                </th>
+                <th class="text-end">
+                  Số tiền
+                </th>
+                <th class="text-center">
+                  Thanh toán
+                </th>
+                <th class="text-center">
+                  Hành động
+                </th>
+              </tr>
+            </thead>
+            <tbody id="transactionTableBody">
+              <tr>
+                <td
+                  colspan="9"
+                  class="empty-state">
+                  Đang nạp dữ liệu...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== COMPANY ==================== -->
+    <section class="section-card">
+      <div class="section-header">
+        <div>
+          <h3 class="section-title">
+            <i class="fa-solid fa-building text-primary"></i>
+            Danh sách doanh nghiệp
+          </h3>
+          <span class="section-subtitle">
+            Click dòng để xem chi tiết doanh nghiệp
+          </span>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-lg-6">
+            <div class="input-group search-group">
+              <span class="input-group-text">
+                <i class="fa-solid fa-magnifying-glass text-secondary"></i>
+              </span>
+              <input
+                type="text"
+                id="searchQuery"
+                class="form-control"
+                autocomplete="off"
+                placeholder="Tìm theo MST, tên hoặc tài khoản dịch vụ...">
+              <button
+                type="button"
+                id="btnClearSearch"
+                class="search-clear-btn"
+                title="Xóa nội dung tìm kiếm"
+                aria-label="Xóa nội dung tìm kiếm"
+                hidden>
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select
+              id="filterService"
+              class="form-select"
+              aria-label="Lọc theo dịch vụ">
+              <option value="all">Tất cả dịch vụ</option>
+            </select>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <select
+              id="filterExpiryStatus"
+              class="form-select">
+              <option value="all">
+                Tất cả trạng thái
+              </option>
+              <option value="con-han">
+                Còn hạn
+              </option>
+              <option value="sap-het-2-3">
+                Còn 2–3 tháng
+              </option>
+              <option value="sap-het-1">
+                Còn 1 tháng
+              </option>
+              <option value="han-trong-thang">
+                Hạn tháng này
+              </option>
+              <option value="het-han">
+                Hết hạn / Ngừng sử dụng
+              </option>
+            </select>
+          </div>
+        </div>
+        <div id="companyFilterCount" class="small text-secondary mb-2" aria-live="polite"></div>
+        <div class="table-wrap main-table-wrap">
+          <table
+            class="table table-hover app-table">
+            <thead>
+              <tr>
+                <th class="text-center">
+                  STT
+                </th>
+                <th>
+                  MST
+                </th>
+                <th>
+                  Tên doanh nghiệp
+                </th>
+                <th class="text-center">
+                  Gói hết hạn
+                </th>
+                <th class="text-center">
+                  Trạng thái
+                </th>
+                <th class="text-center">
+                  Hành động
+                </th>
+              </tr>
+            </thead>
+            <tbody id="mainTableBody">
+              <tr>
+                <td
+                  colspan="6"
+                  class="empty-state">
+                  Đang tải dữ liệu từ Google Drive...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
     <div class="footer">
