@@ -413,12 +413,14 @@
     if (!wrap || !sel) return;
     if (saState.mode === "month") {
       wrap.hidden = false;
+      wrap.style.removeProperty("display");
       sel.innerHTML = Array.from({ length: 12 }, (_, i) => {
         const m = i + 1;
         return `<option value="${m}" ${m === Number(saState.sub) ? "selected" : ""}>Tháng ${String(m).padStart(2, "0")}</option>`;
       }).join("");
     } else if (saState.mode === "quarter") {
       wrap.hidden = false;
+      wrap.style.removeProperty("display");
       const curQ = Math.min(4, Math.max(1, Number(saState.sub) || 1));
       saState.sub = curQ;
       sel.innerHTML = [1, 2, 3, 4].map(q =>
@@ -426,6 +428,7 @@
       ).join("");
     } else {
       wrap.hidden = true;
+      wrap.style.setProperty("display", "none", "important");
     }
   }
 
