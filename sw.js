@@ -1,7 +1,7 @@
 /* Service worker tối giản: giúp trình duyệt nhận đây là ứng dụng cài được.
    Chỉ lưu bản sao giao diện (cùng nguồn gốc). KHÔNG đụng tới yêu cầu dữ liệu gửi tới script.google.com. */
-const CACHE = "crm-shell-v1";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "crm-shell-v3";
+const SHELL = ["./", "./index.html", "./analytics-engine.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(

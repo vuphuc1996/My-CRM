@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1">
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta
     name="mobile-web-app-capable"
     content="yes">
@@ -542,7 +542,114 @@
       #filterTransMonth{width:112px;min-width:112px}
       #filterTransYear{width:88px;min-width:88px}
     }
-  </style>
+  
+/* === Field locking (Edit mode) === */
+.field-locked,
+.field-locked:focus {
+  background-color: #e9ecef !important;
+  color: #64748b !important;
+  border-color: #cbd5e1 !important;
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+  user-select: none;
+  box-shadow: none !important;
+}
+[data-bs-theme="dark"] .field-locked,
+[data-bs-theme="dark"] .field-locked:focus {
+  background-color: #1e293b !important;
+  color: #94a3b8 !important;
+  border-color: #334155 !important;
+}
+.qr-tags-guide {
+  background: var(--bs-tertiary-bg, #f8fafc);
+  border: 1px dashed var(--bs-border-color, #cbd5e1);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.qr-tags-guide code {
+  background: rgba(59, 130, 246, 0.1);
+  color: #1d4ed8;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+[data-bs-theme="dark"] .qr-tags-guide code {
+  background: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
+}
+
+/* === Prevent accidental zoom & fix mobile Month/Year filter width === */
+html, body {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+}
+.trans-filter-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.trans-filter-group .form-select {
+  flex: 1 1 0;
+  min-width: 112px;
+  padding-right: 2.1rem !important;
+}
+@media (max-width: 576px) {
+  .trans-filter-group {
+    width: 100%;
+    margin-top: 6px;
+  }
+  .trans-filter-group .form-select {
+    flex: 1 1 50%;
+    width: 50%;
+    min-width: 0;
+  }
+}
+
+/* === Smart Static Analytics Modal (offline up to 2050) === */
+.sa-kpi {
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #e2e8f0);
+  border-radius: 12px;
+  padding: 11px 13px;
+  height: 100%;
+}
+.sa-kpi-label { font-size: 11.5px; color: var(--bs-secondary-color, #64748b); margin-bottom: 3px; }
+.sa-kpi-val { font-size: 18px; font-weight: 700; line-height: 1.25; margin-bottom: 3px; }
+.sa-delta { font-size: 11.5px; font-weight: 600; }
+.sa-up { color: #059669; }
+.sa-down { color: #dc2626; }
+.sa-flat { color: #64748b; }
+.sa-panel {
+  background: var(--bs-tertiary-bg, #f8fafc);
+  border: 1px solid var(--bs-border-color, #e2e8f0);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.sa-panel-title { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
+.sa-list { padding-left: 18px; font-size: 12.5px; line-height: 1.55; }
+.sa-warn-box {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.sa-action-box {
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.26);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.sa-forecast-box {
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.sa-table th { font-size: 11.5px; background: var(--bs-body-bg, #fff); }
+.sa-table td { font-size: 12px; }
+.sa-chip { border-radius: 999px; font-size: 11.5px; padding: 2px 10px; }
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <style id="theme-2027">
     :root {
@@ -1155,6 +1262,15 @@
         </button>
         <button
           type="button"
+          id="btnSmartAnalytics"
+          class="btn btn-sm btn-warning text-dark fw-semibold"
+          title="Tổng hợp &amp; Phân tích thích ứng tới 2050 (offline)"
+          onclick="openSmartAnalyticsModal()">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span class="d-none d-lg-inline ms-1">Tổng hợp</span>
+        </button>
+        <button
+          type="button"
           id="btnThemeToggle"
           class="btn btn-sm btn-outline-light"
           title="Chuyển giao diện Sáng / Tối"
@@ -1403,7 +1519,10 @@
                 id="formStartDate"
                 class="form-control"
                 required
+                maxlength="7"
+                inputmode="numeric"
                 placeholder="MM/YYYY">
+              <div id="formStartDateFeedback" class="invalid-feedback">Vui lòng nhập đúng định dạng MM/YYYY (ví dụ: 05/2026).</div>
             </div>
             <div class="col-12 col-md-6 col-xl-4">
               <label
@@ -1429,8 +1548,9 @@
               <input
                 type="text"
                 id="formEndDate"
-                class="form-control"
+                class="form-control field-locked"
                 readonly
+                tabindex="-1"
                 placeholder="Hệ thống tự tính...">
             </div>
           </div>
@@ -1612,7 +1732,7 @@
             Danh sách gia hạn và giao dịch phát sinh từ KPI
           </span>
         </div>
-        <div class="d-flex gap-2">
+        <div class="trans-filter-group">
           <select
             id="filterTransMonth"
             class="form-select form-select-sm">
@@ -2353,6 +2473,25 @@
                   <button type="button" class="btn btn-sm btn-outline-secondary py-0" id="btnSuggestQrContent" title="Đề xuất nội dung QR">Gợi ý</button>
                 </div>
                 <input type="text" id="bankQrContentTemplate" class="form-control">
+              </div>
+              <div class="col-12">
+                <div class="qr-tags-guide">
+                  <div class="fw-semibold mb-1"><i class="fa-solid fa-circle-info me-1 text-primary"></i>Chú thích các thẻ dùng trong Mẫu nội dung / Mẫu QR / Nội dung QR:</div>
+                  <div class="row g-1">
+                    <div class="col-12 col-md-6"><code>{MST}</code>: Mã số thuế doanh nghiệp</div>
+                    <div class="col-12 col-md-6"><code>{BIN}</code>: Mã BIN ngân hàng (6 số)</div>
+                    <div class="col-12 col-md-6"><code>{ACCOUNT_NUMBER}</code>: Số tài khoản ngân hàng</div>
+                    <div class="col-12 col-md-6"><code>{ACCOUNT_NAME}</code>: Tên chủ tài khoản (hiển thị)</div>
+                    <div class="col-12 col-md-6"><code>{ACCOUNT_NAME_ENCODED}</code>: Tên chủ TK (mã hóa URL)</div>
+                    <div class="col-12 col-md-6"><code>{BANK_NAME}</code>: Tên đầy đủ ngân hàng</div>
+                    <div class="col-12 col-md-6"><code>{BRANCH}</code>: Chi nhánh ngân hàng</div>
+                    <div class="col-12 col-md-6"><code>{BENEFICIARY}</code>: Đơn vị thụ hưởng</div>
+                    <div class="col-12 col-md-6"><code>{AMOUNT}</code>: Số tiền có định dạng (VD: 1.500.000 đ)</div>
+                    <div class="col-12 col-md-6"><code>{AMOUNT_NUMBER}</code>: Số tiền thuần số (VD: 1500000)</div>
+                    <div class="col-12 col-md-6"><code>{QR_CONTENT}</code>: Nội dung QR (chữ thường)</div>
+                    <div class="col-12 col-md-6"><code>{QR_CONTENT_ENCODED}</code>: Nội dung QR (mã hóa URL)</div>
+                  </div>
+                </div>
               </div>
               <div class="col-6 col-md-3">
                 <label class="form-label">Active</label>
@@ -3443,7 +3582,10 @@ function updateServiceUI() {
 
     function suggestBankQrTemplate() {
       if (getValue("bankQrTemplate")) return;
-      setValue("bankQrTemplate", "STANDARD_COMPACT2");
+      setValue(
+        "bankQrTemplate",
+        "https://img.vietqr.io/image/{BIN}-{ACCOUNT_NUMBER}-compact2.png?amount={AMOUNT_NUMBER}&addInfo={QR_CONTENT_ENCODED}&accountName={ACCOUNT_NAME_ENCODED}"
+      );
     }
 
     function suggestBankQrContent() {
@@ -3552,6 +3694,51 @@ function updateServiceUI() {
           item.service
         );
     }
+    function setFieldLocked(element, locked) {
+      if (!element) return;
+      const isSelect = element.tagName === "SELECT";
+      if (locked) {
+        element.readOnly = true;
+        if (isSelect) element.disabled = true;
+        else element.disabled = false;
+        element.tabIndex = -1;
+        element.classList.add("field-locked");
+      } else {
+        element.readOnly = false;
+        element.disabled = false;
+        element.tabIndex = 0;
+        element.classList.remove("field-locked");
+      }
+    }
+
+    function isValidMonthYear(str) {
+      return /^(0[1-9]|1[0-2])\/(19|20)\d{2}$/.test(String(str || "").trim());
+    }
+
+    function validateStartDateInput(showToast) {
+      const el = $("#formStartDate");
+      const fb = $("#formStartDateFeedback");
+      if (!el) return true;
+      const val = String(el.value || "").trim();
+      if (!val) {
+        el.classList.add("is-invalid");
+        el.classList.remove("is-valid");
+        if (fb) fb.textContent = "Ngày đấu nối không được để trống (để đồng bộ sheet Data và KPI).";
+        if (showToast) notify.warning("Vui lòng nhập Ngày đấu nối (MM/YYYY) để tránh lỗi đồng bộ Data và KPI.");
+        return false;
+      }
+      if (!isValidMonthYear(val)) {
+        el.classList.add("is-invalid");
+        el.classList.remove("is-valid");
+        if (fb) fb.textContent = "Sai định dạng! Chỉ chấp nhận MM/YYYY (ví dụ: 05/2026, tháng 01–12).";
+        if (showToast) notify.warning("Ngày đấu nối phải đúng định dạng MM/YYYY (ví dụ: 05/2026).");
+        return false;
+      }
+      el.classList.remove("is-invalid");
+      el.classList.add("is-valid");
+      return true;
+    }
+
 function resetForm() {
       $("#serviceForm")?.reset();
       setValue(
@@ -3584,6 +3771,7 @@ function resetForm() {
         "formTransAmount",
         "0"
       );
+      $("#formStartDate")?.classList.remove("is-invalid", "is-valid");
       [
         "formMst",
         "formName",
@@ -3607,8 +3795,7 @@ function resetForm() {
         if (!element) {
           return;
         }
-        element.disabled = false;
-        element.readOnly = false;
+        setFieldLocked(element, false);
       });
       state.dataItem = null;
       state.oldYears = 0;
@@ -4267,6 +4454,13 @@ async function handleFormSubmit(
         getValue(
           "editServiceIndex"
         );
+      const startDateEl = $("#formStartDate");
+      if (mode !== "SYNC_COMPANY" && (!startDateEl?.classList.contains("field-locked") || !getValue("formStartDate"))) {
+        if (!validateStartDateInput(true)) {
+          startDateEl?.focus();
+          return;
+        }
+      }
       const calculatedExpiry =
         autoCalculateExpiry();
       const payload = {
@@ -4902,10 +5096,7 @@ function loadCompanyToForm(
           if (!element) {
             return;
           }
-          element.disabled =
-            false;
-          element.readOnly =
-            true;
+          setFieldLocked(element, true);
         }
       );
       [
@@ -4918,8 +5109,7 @@ function loadCompanyToForm(
           const element =
             $(`#${id}`);
           if (element) {
-            element.readOnly =
-              false;
+            setFieldLocked(element, false);
           }
         }
       );
@@ -5056,10 +5246,7 @@ function loadSingleServiceToForm(
           if (!element) {
             return;
           }
-          element.disabled =
-            false;
-          element.readOnly =
-            true;
+          setFieldLocked(element, true);
         }
       );
       [
@@ -5755,6 +5942,18 @@ $("#serviceForm")
         "click",
         resetForm
       );
+    $("#formStartDate")?.addEventListener("input", event => {
+      const el = event.target;
+      let digits = String(el.value || "").replace(/[^0-9]/g, "").slice(0, 6);
+      if (digits.length > 2) el.value = digits.slice(0, 2) + "/" + digits.slice(2);
+      else el.value = digits;
+      if (el.value.length === 7 || !el.value) validateStartDateInput(false);
+    });
+    $("#formStartDate")?.addEventListener("blur", () => {
+      if (!$("#formStartDate")?.classList.contains("field-locked")) {
+        validateStartDateInput(false);
+      }
+    });
     $("#btnAddService")
       ?.addEventListener(
         "click",
@@ -6739,5 +6938,59 @@ openStatsModal = function(mode) {
   bootstrap.Modal.getOrCreateInstance($("#statsModal")).show();
 };
 </script>
+
+  <!-- ==================== SMART ANALYTICS MODAL (OFFLINE UP TO 2050) ==================== -->
+  <div class="modal fade" id="smartAnalyticsModal" tabindex="-1" aria-labelledby="smartAnalyticsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white py-2 px-3">
+          <h5 class="modal-title fs-6 fw-bold mb-0" id="smartAnalyticsTitle">
+            <i class="fa-solid fa-chart-pie me-2"></i>Tổng hợp &amp; Phân tích thích ứng (2020–2050 · Offline)
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3 p-2 rounded border bg-body-tertiary">
+            <div class="d-flex align-items-center gap-1">
+              <label for="saModeSelect" class="small fw-semibold mb-0">Kịch bản:</label>
+              <select id="saModeSelect" class="form-select form-select-sm" style="width:auto;min-width:155px;">
+                <option value="month">Theo Tháng</option>
+                <option value="quarter">Theo Quý</option>
+                <option value="h1">6 tháng đầu năm</option>
+                <option value="h2">6 tháng cuối năm</option>
+                <option value="year">Theo Năm</option>
+              </select>
+            </div>
+            <div id="saSubWrap" class="d-flex align-items-center gap-1">
+              <select id="saSubSelect" class="form-select form-select-sm" style="width:auto;min-width:128px;"></select>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <select id="saYearSelect" class="form-select form-select-sm" style="width:auto;min-width:105px;"></select>
+            </div>
+            <span class="ms-auto small text-muted"><i class="fa-solid fa-shield-halved me-1"></i>Phân tích cục bộ từ data thật — không cần AI mạng ngoài</span>
+          </div>
+          <div id="saResultBody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="./analytics-engine.js"></script>
+  <script>
+    (function lockZoom() {
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("touchmove", function (e) {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("wheel", function (e) {
+        if (e.ctrlKey || e.metaKey) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "-" || e.key === "=" || e.key === "0")) {
+          e.preventDefault();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
