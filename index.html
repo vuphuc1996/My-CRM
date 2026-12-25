@@ -649,29 +649,6 @@ html, body {
 .sa-table th { font-size: 11.5px; background: var(--bs-body-bg, #fff); }
 .sa-table td { font-size: 12px; }
 .sa-chip { border-radius: 999px; font-size: 11.5px; padding: 2px 10px; }
-
-/* === Override ID-level rules for equal Month/Year dropdown width === */
-#filterTransMonth,
-#filterTransYear {
-  width: 118px !important;
-  min-width: 118px !important;
-  padding-right: 2.15rem !important;
-}
-@media (max-width: 576px) {
-  .trans-filter-group {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    width: 100% !important;
-    gap: 8px !important;
-    margin-top: 6px !important;
-  }
-  #filterTransMonth,
-  #filterTransYear {
-    width: 100% !important;
-    min-width: 0 !important;
-    padding-right: 2.15rem !important;
-  }
-}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
   <style id="theme-2027">
@@ -1246,6 +1223,17 @@ html, body {
     #formSection { scroll-margin-top: 80px; }
     .form-collapsed .when-open, #formSection:not(.form-collapsed) .when-closed { display: none; }
   </style>
+<style>
+  .notice-bar { display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--app-surface); color:var(--app-text); border:1px solid var(--app-border); border-left:4px solid var(--bs-warning); border-radius:14px; }
+  .notice-bar[hidden] { display:none; }
+  .notice-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:var(--bs-warning-bg-subtle); color:var(--bs-warning-text-emphasis); }
+  .notice-text { flex:1; display:flex; flex-direction:column; line-height:1.35; }
+  .notice-text span { font-size:.85rem; opacity:.75; }
+  /* Popup và toast cùng phong cách giao diện, nằm trên lớp loading (2000), dưới màn đăng nhập (5000) */
+  .swal2-container { z-index:2100 !important; }
+  .swal2-popup { background:var(--app-surface) !important; color:var(--app-text) !important; border:1px solid var(--app-border); border-radius:16px !important; font-family:"Be Vietnam Pro", system-ui, sans-serif; }
+  .swal2-title, .swal2-html-container { color:var(--app-text) !important; }
+</style>
 </head>
 <body>
   <!-- ==================== LOADING ==================== -->
@@ -1286,7 +1274,7 @@ html, body {
         <button
           type="button"
           id="btnSmartAnalytics"
-          class="btn btn-sm btn-outline-light"
+          class="btn btn-sm btn-warning text-dark fw-semibold"
           title="Tổng hợp &amp; Phân tích thích ứng tới 2050 (offline)"
           onclick="openSmartAnalyticsModal()">
           <i class="fa-solid fa-chart-pie"></i>
@@ -1397,6 +1385,12 @@ html, body {
   </nav>
   <!-- ==================== MAIN ==================== -->
   <main class="app-content">
+    <div id="reminderBanner" class="notice-bar mb-3" role="status" hidden>
+      <span class="notice-icon"><i class="fa-solid fa-bell"></i></span>
+      <div class="notice-text"><strong><span id="reminderBannerCount">0</span> gói sắp hết hạn</strong><span>Hạn trong tháng này và 2 tháng tới</span></div>
+      <button type="button" class="btn btn-sm btn-primary" onclick="openReminderModal()">Xem danh sách</button>
+      <button type="button" class="btn-close" aria-label="Ẩn nhắc hạn" onclick="state.reminderDismissed = true; syncReminderBanner()"></button>
+    </div>
     <!-- ==================== DASHBOARD ==================== -->
     <div class="row g-3 mb-3">
       <div class="col-6 col-xl-3">
@@ -3009,7 +3003,6 @@ const state = {
       currentAmount: "",
       statsMode: "total"
     };
-    window.state = state;
 const $ = selector =>
       document.querySelector(selector);
     const $$ = selector =>
@@ -4323,6 +4316,14 @@ function getExpiredReminderItems() {
     .sort((a, b) => b.expiry - a.expiry || String(a.service.name).localeCompare(String(b.service.name), "vi"));
 }
 
+/* Dải nhắc hạn cố định, thay cho toast tự tắt */
+function syncReminderBanner() {
+  const box = $("#reminderBanner");
+  if (!box) return;
+  const total = getReminderItems().length;
+  box.hidden = !total || !!state.reminderDismissed;
+  setText("reminderBannerCount", String(total));
+}
 function updateReminderBadge() {
   const badge = $("#reminderBadge");
   if (!badge) return;
@@ -4438,11 +4439,7 @@ function refreshAfterDataChange() {
   refreshOpenDetailModal();
   updateReminderBadge();
   refreshOpenReminderModal();
-  if (!state.reminderNotified && (state.rawServices || []).length) {
-    state.reminderNotified = true;
-    const total = getReminderItems().length;
-    if (total > 0) notify.warning("Có " + total + " gói hết hạn trong 2 tháng tới. Bấm nút Nhắc hạn để xem.");
-  }
+  syncReminderBanner();
 }
 
 /* Nếu modal chi tiết đang mở thì vẽ lại theo dữ liệu mới nhất */
@@ -6308,14 +6305,13 @@ function updateQuickChipCounts() {
     counts.all = allCompanies.filter(c =>
       filterService === "all" || c.services.some(s => normalizeSearchText(s.service) === filterService)
     ).length;
-    allCompanies.forEach(c => {
-      const seenCodes = new Set();
-      c.services.forEach(s => {
-        if (filterService !== "all" && normalizeSearchText(s.service) !== filterService) return;
-        const st = checkTimeStatus(s.expiryDate);
-        if (st && st.code && counts[st.code] !== undefined) seenCodes.add(st.code);
-      });
-      seenCodes.forEach(code => { counts[code]++; });
+    ["con-han", "sap-het-2-3", "sap-het-1", "han-trong-thang", "het-han"].forEach(code => {
+      counts[code] = allCompanies.filter(c =>
+        c.services.some((s, i) =>
+          (filterService === "all" || normalizeSearchText(s.service) === filterService) &&
+          c.statuses[i].code === code
+        )
+      ).length;
     });
     Object.keys(counts).forEach(k => {
       const el = document.getElementById("chip-" + k);
