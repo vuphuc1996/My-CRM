@@ -3246,12 +3246,10 @@ function autoCalculateExpiry() {
             dataItem?.expiryDate
           );
       } else {
-        baseDate =
-          parseDateString(
-            getValue(
-              "formStartDate"
-            )
-          );
+        const editing = mode === "EDIT" && state.dataItem;
+    const history = editing && Array.isArray(editing.history) ? editing.history : [];
+    const isRenewal = history.length && editing.idKpi && editing.idKpi !== editing.id && getValue("formId") === editing.idKpi;
+    baseDate = isRenewal ? parseDateString(history[history.length - 1].expiry) : parseDateString(getValue("formStartDate"));
       }
       if (
         !baseDate ||
@@ -4572,8 +4570,7 @@ async function handleFormSubmit(
         response => {
           loading.hide();
           if (
-            response?.status ===
-            "ERROR"
+            ["ERROR", "NAME_MISMATCH"].includes(response?.status)
           ) {
             notify.error(
               response.message
@@ -4668,8 +4665,7 @@ async function handleFormSubmit(
                   forceResponse => {
                     loading.hide();
                     if (
-                      forceResponse?.status ===
-                      "ERROR"
+                      ["ERROR", "NAME_MISMATCH"].includes(forceResponse?.status)
                     ) {
                       notify.error(
                         forceResponse.message
