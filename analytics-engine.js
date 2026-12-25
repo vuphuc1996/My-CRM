@@ -434,7 +434,7 @@
     const yearSel = document.getElementById("saYearSelect");
     if (!body) return;
 
-    const appState = global.state || { kpiServices: [], rawServices: [] };
+    const appState = (typeof state !== "undefined" ? state : { kpiServices: [], rawServices: [] }) /* const state không nằm trong window */;
     const years = collectAvailableYears(appState.kpiServices || [], appState.rawServices || []);
     if (yearSel && (!yearSel.options.length || yearSel.options.length !== years.length)) {
       yearSel.innerHTML = years.map(y =>
