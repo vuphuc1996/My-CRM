@@ -1224,11 +1224,12 @@ html, body {
     .form-collapsed .when-open, #formSection:not(.form-collapsed) .when-closed { display: none; }
   </style>
 <style>
-  .notice-bar { display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--app-surface); color:var(--app-text); border:1px solid var(--app-border); border-left:4px solid var(--bs-warning); border-radius:14px; }
-  .notice-bar[hidden] { display:none; }
-  .notice-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:10px; background:var(--bs-warning-bg-subtle); color:var(--bs-warning-text-emphasis); }
-  .notice-text { flex:1; display:flex; flex-direction:column; line-height:1.35; }
-  .notice-text span { font-size:.85rem; opacity:.75; }
+  /* Bộ lọc Tháng/Năm của Giao dịch: kéo dài, trên mobile chia đều cả hàng */
+  .trans-filter-group #filterTransMonth, .trans-filter-group #filterTransYear { flex:0 0 140px; width:140px; }
+  @media (max-width:576px) {
+    .trans-filter-group { width:100%; }
+    .trans-filter-group #filterTransMonth, .trans-filter-group #filterTransYear { flex:1 1 0; width:auto; min-width:0; }
+  }
   /* Popup và toast cùng phong cách giao diện, nằm trên lớp loading (2000), dưới màn đăng nhập (5000) */
   .swal2-container { z-index:2100 !important; }
   .swal2-popup { background:var(--app-surface) !important; color:var(--app-text) !important; border:1px solid var(--app-border); border-radius:16px !important; font-family:"Be Vietnam Pro", system-ui, sans-serif; }
@@ -1274,7 +1275,7 @@ html, body {
         <button
           type="button"
           id="btnSmartAnalytics"
-          class="btn btn-sm btn-warning text-dark fw-semibold"
+          class="btn btn-sm btn-outline-light"
           title="Tổng hợp &amp; Phân tích thích ứng tới 2050 (offline)"
           onclick="openSmartAnalyticsModal()">
           <i class="fa-solid fa-chart-pie"></i>
@@ -1385,12 +1386,6 @@ html, body {
   </nav>
   <!-- ==================== MAIN ==================== -->
   <main class="app-content">
-    <div id="reminderBanner" class="notice-bar mb-3" role="status" hidden>
-      <span class="notice-icon"><i class="fa-solid fa-bell"></i></span>
-      <div class="notice-text"><strong><span id="reminderBannerCount">0</span> gói sắp hết hạn</strong><span>Hạn trong tháng này và 2 tháng tới</span></div>
-      <button type="button" class="btn btn-sm btn-primary" onclick="openReminderModal()">Xem danh sách</button>
-      <button type="button" class="btn-close" aria-label="Ẩn nhắc hạn" onclick="state.reminderDismissed = true; syncReminderBanner()"></button>
-    </div>
     <!-- ==================== DASHBOARD ==================== -->
     <div class="row g-3 mb-3">
       <div class="col-6 col-xl-3">
@@ -4314,13 +4309,23 @@ function getExpiredReminderItems() {
     .sort((a, b) => b.expiry - a.expiry || String(a.service.name).localeCompare(String(b.service.name), "vi"));
 }
 
-/* Dải nhắc hạn cố định, thay cho toast tự tắt */
-function syncReminderBanner() {
-  const box = $("#reminderBanner");
-  if (!box) return;
+/* Popup nhắc hạn: chỉ hiện một lần mỗi lần mở trang */
+function showReminderPopup() {
+  if (state.reminderNotified || !(state.rawServices || []).length) return;
+  state.reminderNotified = true;
   const total = getReminderItems().length;
-  box.hidden = !total || !!state.reminderDismissed;
-  setText("reminderBannerCount", String(total));
+  if (!total) return;
+  setTimeout(async () => {
+    const answer = await Swal.fire({
+      icon: "warning",
+      title: total + " gói sắp hết hạn",
+      text: "Hạn trong tháng này và 2 tháng tới.",
+      showCancelButton: true,
+      confirmButtonText: "Xem danh sách",
+      cancelButtonText: "Để sau"
+    });
+    if (answer.isConfirmed) openReminderModal();
+  }, 0);
 }
 function updateReminderBadge() {
   const badge = $("#reminderBadge");
@@ -4437,7 +4442,7 @@ function refreshAfterDataChange() {
   refreshOpenDetailModal();
   updateReminderBadge();
   refreshOpenReminderModal();
-  syncReminderBanner();
+  showReminderPopup();
 }
 
 /* Nếu modal chi tiết đang mở thì vẽ lại theo dữ liệu mới nhất */
@@ -6305,7 +6310,7 @@ function updateQuickChipCounts() {
       counts[code] = allCompanies.filter(c =>
         c.services.some((s, i) =>
           (filterService === "all" || normalizeSearchText(s.service) === filterService) &&
-          c.statuses[i].code === code
+          checkTimeStatus(s.expiryDate).code === code
         )
       ).length;
     });
