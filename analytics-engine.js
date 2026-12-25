@@ -381,7 +381,7 @@
   function collectAvailableYears(kpiRows, rawRows) {
     const years = new Set();
     const curY = new Date().getFullYear();
-    for (let y = Math.min(curY - 1, 2024); y <= Math.max(curY + 2, 2030); y++) years.add(y);
+    for (let y = MIN_YEAR; y <= Math.max(curY + 2, 2030); y++) years.add(y);
     for (const r of kpiRows) {
       const p = parseMY(r.startDate);
       if (p && p.year >= MIN_YEAR && p.year <= MAX_YEAR) years.add(p.year);
@@ -413,14 +413,12 @@
     if (!wrap || !sel) return;
     if (saState.mode === "month") {
       wrap.hidden = false;
-      wrap.style.removeProperty("display");
       sel.innerHTML = Array.from({ length: 12 }, (_, i) => {
         const m = i + 1;
         return `<option value="${m}" ${m === Number(saState.sub) ? "selected" : ""}>Tháng ${String(m).padStart(2, "0")}</option>`;
       }).join("");
     } else if (saState.mode === "quarter") {
       wrap.hidden = false;
-      wrap.style.removeProperty("display");
       const curQ = Math.min(4, Math.max(1, Number(saState.sub) || 1));
       saState.sub = curQ;
       sel.innerHTML = [1, 2, 3, 4].map(q =>
@@ -428,7 +426,6 @@
       ).join("");
     } else {
       wrap.hidden = true;
-      wrap.style.setProperty("display", "none", "important");
     }
   }
 
